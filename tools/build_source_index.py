@@ -49,7 +49,7 @@ def main():
     nodes = [
         {"id":"project","type":"file","file":"README.md","x":0,"y":60,"width":220,"height":95},
         {"id":"android","type":"file","file":"android/README.md","x":310,"y":-60,"width":245,"height":95},
-        {"id":"release","type":"file","file":"android/docs/releases/v2.2.1.md","x":310,"y":60,"width":245,"height":95},
+        {"id":"release","type":"file","file":"android/docs/releases/v2.3.0.md","x":310,"y":60,"width":245,"height":95},
         {"id":"desktop","type":"file","file":"INSTALL.md","x":310,"y":180,"width":245,"height":95},
         {"id":"las_vegas","type":"file","file":"docs/Las_Vegas_Use.md","x":310,"y":300,"width":245,"height":95},
         {"id":"simple_setup","type":"file","file":"docs/Simple_Setup.md","x":310,"y":420,"width":245,"height":95},

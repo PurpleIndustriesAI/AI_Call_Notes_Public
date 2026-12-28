@@ -21,7 +21,7 @@
     {
       "id": "release",
       "type": "file",
-      "file": "android/docs/releases/v2.2.1.md",
+      "file": "android/docs/releases/v2.3.0.md",
       "x": 310,
       "y": 60,
       "width": 245,

@@ -1,6 +1,6 @@
 # AI Call Notes source and documentation index
 
-Audit 2026-12-28. 149 categorized files.
+Audit 2026-12-28. 151 categorized files.
 
 | File | Category | Tags |
 | --- | --- | --- |
@@ -121,6 +121,8 @@ Audit 2026-12-28. 149 categorized files.
 | [android/docs/releases/SHA256SUMS.txt](android/docs/releases/SHA256SUMS.txt) | Android guides | mobile, release |
 | [android/docs/releases/v2.2.1.html](android/docs/releases/v2.2.1.html) | Android guides | mobile, release |
 | [android/docs/releases/v2.2.1.md](android/docs/releases/v2.2.1.md) | Android guides | mobile, release |
+| [android/docs/releases/v2.3.0.html](android/docs/releases/v2.3.0.html) | Android guides | mobile, release |
+| [android/docs/releases/v2.3.0.md](android/docs/releases/v2.3.0.md) | Android guides | mobile, release |
 | [android/gradle.properties](android/gradle.properties) | Android build | Gradle, packaging |
 | [android/gradle/libs.versions.toml](android/gradle/libs.versions.toml) | Android build | Gradle, packaging |
 | [android/gradle/wrapper/LICENSE.gradle](android/gradle/wrapper/LICENSE.gradle) | Android build | Gradle, packaging |

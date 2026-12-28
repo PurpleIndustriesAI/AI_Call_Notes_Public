@@ -1,6 +1,6 @@
 # Change log
 
-## 2.3.0, in development on `dev`
+## 2.3.0, 28 December 2026, test release
 
 ### Added
 * Android: a switch for a detailed or a quiet recording notification. The quiet one is silent, has no timer and stays off the lock screen. A change also applies to a running recording.
@@ -28,7 +28,8 @@
 * The public repository has the name `AI_Call_Notes_Public`.
 
 ### Tested
-* 51 desktop tests, 46 Android unit tests and 13 tests on an Android 16 emulator passed. The shrunk release version builds.
+* 51 desktop tests, 46 Android unit tests and 13 tests on an Android 16 emulator passed.
+* The signed release version was tested on the emulator: one tap setup, a spoken recording that became the correct text, and the update from 2.2.1 with a recording that stayed.
 * The one button setup took 50 seconds on the emulator with the app in the background. A spoken test recording then became the correct text.
 * The sign in page of OpenAI accepts the request of the app and shows its name. The rest of the ChatGPT path ran against a stand in for OpenAI: sign in, renewal, notes, limits and sign out. A real ChatGPT account and the Claude app were not tested.
 * A recording with all notifications off was saved and verified on the emulator.

@@ -2,9 +2,9 @@
 
 AI Call Notes records conversations and keeps call notes on your own device. It is made primarily for use in Las Vegas, Nevada. You decide which notifications and indicators the app shows. Setup is one tap: **Get speech to text**. ChatGPT can write the notes if you connect it.
 
-[Download Android 2.2.1](https://github.com/PurpleIndustriesAI/AI_Call_Notes_Public/releases/tag/v2.2.1) · [Simple setup](docs/Simple_Setup.md) · [Android guide](android/README.md) · [Las Vegas recording rules](docs/Las_Vegas_Use.md) · [Offline rules page](docs/Las_Vegas_Use.html) · [Install](INSTALL.md) · [Privacy](PRIVACY.md) · [Change log](CHANGELOG.md)
+[Download Android 2.3.0, test release](https://github.com/PurpleIndustriesAI/AI_Call_Notes_Public/releases/tag/v2.3.0) · [Android 2.2.1](https://github.com/PurpleIndustriesAI/AI_Call_Notes_Public/releases/tag/v2.2.1) · [Simple setup](docs/Simple_Setup.md) · [Android guide](android/README.md) · [Las Vegas recording rules](docs/Las_Vegas_Use.md) · [Offline rules page](docs/Las_Vegas_Use.html) · [Install](INSTALL.md) · [Privacy](PRIVACY.md) · [Change log](CHANGELOG.md)
 
-The setup, the ChatGPT connection and the controls below are in version 2.3.0. It is in development on the `dev` branch and has no installer yet. The 2.2.1 installer can turn off result notifications only.
+The setup, the ChatGPT connection and the controls below are in version 2.3.0. It is a test release from the `dev` branch and was not tested on a physical phone yet. The 2.2.1 installer can turn off result notifications only.
 
 ## Recording in Las Vegas
 

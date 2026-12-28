@@ -587,6 +587,16 @@
       "tags": "mobile, release"
     },
     {
+      "path": "android/docs/releases/v2.3.0.html",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/releases/v2.3.0.md",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
       "path": "android/gradle.properties",
       "category": "Android build",
       "tags": "Gradle, packaging"

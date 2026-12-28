@@ -2,7 +2,7 @@
 
 After you install the app, one tap makes it ready. ChatGPT is optional and needs one sign in.
 
-Checked 28 December 2026 with version 2.3.0 in development. It has no installer for phones yet.
+Checked 28 December 2026 with version 2.3.0, a test release. It was not tested on a physical phone yet.
 
 ## Set up once
 
