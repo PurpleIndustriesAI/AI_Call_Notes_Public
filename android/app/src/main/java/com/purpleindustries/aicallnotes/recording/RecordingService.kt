@@ -21,6 +21,7 @@ import com.purpleindustries.aicallnotes.MainActivity
 import com.purpleindustries.aicallnotes.R
 import com.purpleindustries.aicallnotes.core.CallPolicy
 import com.purpleindustries.aicallnotes.core.Consent
+import com.purpleindustries.aicallnotes.core.ConsentBasis
 import com.purpleindustries.aicallnotes.core.RecordingNotice
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
@@ -80,10 +81,10 @@ class RecordingService : Service() {
             refuse("Android did not allow the foreground microphone service")
             return
         }
-        val consentGranted = intent.getStringExtra(EXTRA_CONSENT) == CONSENT_TOKEN
+        val basis = ConsentBasis.of(intent.getStringExtra(EXTRA_CONSENT))
         val emergency = intent.getBooleanExtra(EXTRA_EMERGENCY, false)
         val audioManager = getSystemService(AudioManager::class.java)
-        if (!CallPolicy.canStartOwnRecording(Consent(if (consentGranted) "granted" else "unknown"), "app_owned", emergency) ||
+        if (basis == null || !CallPolicy.canStartOwnRecording(Consent("granted", basis.stored), "app_owned", emergency) ||
             audioManager.mode != AudioManager.MODE_NORMAL ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -92,7 +93,7 @@ class RecordingService : Service() {
         }
         val archive = (application as CallNotesApplication).archive
         val session = try {
-            archive.startSession()
+            archive.startSession(basis)
         } catch (_: Exception) {
             refuse("Recording could not create its protected recovery journal")
             return
@@ -312,7 +313,6 @@ class RecordingService : Service() {
         const val ACTION_STOP = "com.purpleindustries.aicallnotes.action.STOP_OWN_RECORDING"
         const val EXTRA_CONSENT = "consent"
         const val EXTRA_EMERGENCY = "emergency"
-        const val CONSENT_TOKEN = "all_participants_informed_and_consent_confirmed"
         private const val NOTIFICATION_ID = 41
         private const val RESULT_NOTIFICATION_ID = 42
         private const val SAMPLE_RATE = 16_000
@@ -322,9 +322,9 @@ class RecordingService : Service() {
         val status = MutableStateFlow(RecordingStatus())
         val statusFlow = status.asStateFlow()
 
-        fun startIntent(context: Context): Intent = Intent(context, RecordingService::class.java)
+        fun startIntent(context: Context, basis: ConsentBasis): Intent = Intent(context, RecordingService::class.java)
             .setAction(ACTION_START)
-            .putExtra(EXTRA_CONSENT, CONSENT_TOKEN)
+            .putExtra(EXTRA_CONSENT, basis.stored)
 
         private fun formatDuration(seconds: Long): String = "%02d:%02d".format(seconds / 60, seconds % 60)
     }

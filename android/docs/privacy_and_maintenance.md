@@ -4,7 +4,7 @@
 
 ## Consent and storage
 
-Record only after you have the required permission from everyone involved. Android microphone permission only enables the hardware. If Android prompts for it, return to the Library and confirm consent again. Stop when the conversation ends or anyone withdraws consent. AI Call Notes uses the phone microphone. Use an authorized export to bring in material from another app.
+Record only after you have the required consent. In Nevada, an in person conversation needs one person in it, and a phone call needs everybody on it. Android microphone permission only enables the hardware. If Android prompts for it, return to the Library and confirm consent again. Stop when the conversation ends or anyone withdraws consent. AI Call Notes uses the phone microphone. Use an authorized export to bring in material from another app.
 
 The archive is stored on the phone. Android cloud backup and device transfer rules exclude app storage. Optional Drive backup requires an explicit connection and an eligible consent confirmed item. Exports are readable files. Review where each file goes. Removing a local record does not remove copies already exported or backed up. Keep portable recovery files and recovery passphrases separate.
 

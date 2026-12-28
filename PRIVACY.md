@@ -9,7 +9,7 @@
 
 ## Consent and your notifications
 
-* Android records only its own microphone after the user confirms that all participants are informed and required consent is obtained. You choose a detailed or a quiet recording notification, and you can turn off all notifications in Android. Android shows its own microphone dot. The app does not capture another app's call audio.
+* Android records only its own microphone after the user confirms consent. In person is the default and needs only the consent of the user, who must be in the conversation. A phone call on speaker needs the consent of everybody on it. The app stores the choice with the recording. You choose a detailed or a quiet recording notification, and you can turn off all notifications in Android. Android shows its own microphone dot. The app does not capture another app's call audio.
 * An imported recording has unresolved consent unless separately documented. Import does not prove direct recording or consent.
 * Notifications are different from consent. Turning them off does not give permission to record. The app does not suppress provider announcements.
 * In Nevada, a phone call needs the consent of everybody on it. See [Las Vegas use](docs/Las_Vegas_Use.md).

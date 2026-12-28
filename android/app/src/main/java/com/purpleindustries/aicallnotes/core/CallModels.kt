@@ -95,6 +95,7 @@ data class RecordingSession(
     val createdAt: String,
     val chunks: List<RecordingChunk> = emptyList(),
     val state: String = "recording",
+    val consentBasis: String = "manual_confirmation",
 )
 
 enum class IntegrityState { VERIFYING, VERIFIED, PARTIAL, FAILED, UNKNOWN }

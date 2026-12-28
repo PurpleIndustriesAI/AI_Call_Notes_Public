@@ -1,5 +1,5 @@
 {
-  "audit_date": "2026-12-27",
+  "audit_date": "2026-12-28",
   "files": [
     {
       "path": ".github/ISSUE_TEMPLATE/android_bug.yml",
@@ -227,6 +227,11 @@
       "tags": "mobile, source"
     },
     {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/core/ConsentBasis.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
       "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingConsentGate.kt",
       "category": "Android application",
       "tags": "mobile, source"
@@ -393,6 +398,11 @@
     },
     {
       "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/core/CallPolicyTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/core/ConsentBasisTest.kt",
       "category": "Android tests",
       "tags": "mobile, regression"
     },

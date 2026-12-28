@@ -7,6 +7,7 @@ import com.purpleindustries.aicallnotes.core.ArchiveEnvelope
 import com.purpleindustries.aicallnotes.core.CallPolicy
 import com.purpleindustries.aicallnotes.core.CallRecord
 import com.purpleindustries.aicallnotes.core.Consent
+import com.purpleindustries.aicallnotes.core.ConsentBasis
 import com.purpleindustries.aicallnotes.core.IntegrityState
 import com.purpleindustries.aicallnotes.core.NativeMetadata
 import com.purpleindustries.aicallnotes.core.Quality
@@ -309,8 +310,8 @@ class ArchiveStore(context: Context) {
     }
 
     @Synchronized
-    fun startSession(): RecordingSession {
-        val session = RecordingSession(newId(), now())
+    fun startSession(basis: ConsentBasis): RecordingSession {
+        val session = RecordingSession(newId(), now(), consentBasis = basis.stored)
         saveSession(session)
         return session
     }
@@ -344,7 +345,7 @@ class ArchiveStore(context: Context) {
                     title = "Empty microphone session",
                     detectionState = "ended",
                     captureState = "failed",
-                    consent = Consent("granted", "manual_confirmation"),
+                    consent = Consent("granted", session.consentBasis),
                     quality = Quality(IntegrityState.FAILED.name, coverage = "unknown_coverage", warnings = listOf("no_audio_samples")),
                     createdAt = session.createdAt,
                     updatedAt = timestamp,
@@ -374,7 +375,7 @@ class ArchiveStore(context: Context) {
                 title = if (interrupted) "Recovered microphone session" else "Microphone session",
                 detectionState = "ended",
                 captureState = if (interrupted) "recorded" else "recorded",
-                consent = Consent("granted", "manual_confirmation"),
+                consent = Consent("granted", session.consentBasis),
                 quality = Quality(
                     state = IntegrityState.VERIFYING.name,
                     sha256 = receipt.sha256,

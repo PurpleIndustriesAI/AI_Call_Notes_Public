@@ -61,6 +61,7 @@ import com.purpleindustries.aicallnotes.ArchiveViewModel
 import com.purpleindustries.aicallnotes.R
 import com.purpleindustries.aicallnotes.core.ArchiveEnvelope
 import com.purpleindustries.aicallnotes.core.CallPolicy
+import com.purpleindustries.aicallnotes.core.ConsentBasis
 import com.purpleindustries.aicallnotes.transcription.ModelManager
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,8 +92,8 @@ fun CallNotesApp(
     BackHandler(enabled = selected != null && tab == 0) { viewModel.select(null) }
 
     if (state.showConsent) {
-        ConsentDialog(onCancel = viewModel::cancelConsent, onConfirm = {
-            if (viewModel.consentApproved()) onMicrophonePermission()
+        ConsentDialog(onCancel = viewModel::cancelConsent, onConfirm = { basis ->
+            if (viewModel.consentApproved(basis)) onMicrophonePermission()
         })
     }
     if (showImportSource) {
@@ -390,7 +391,7 @@ private fun DetailPane(
             OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text("Notes") }, minLines = 3)
             Button(onClick = { onSaveDetails(id, title, tags, notes) }) { Text("Save details") }
             Text("Category: ${envelope.native.category}")
-            Text("Consent: ${PlainWords.consent(envelope.record.consent.status)}")
+            Text("Consent: ${PlainWords.consent(envelope.record.consent.status, envelope.record.consent.noticeMode)}")
             if (envelope.record.consent.status != "granted") {
                 OutlinedButton(onClick = onConsent) { Text("Confirm documented consent") }
             }
@@ -562,31 +563,32 @@ private fun RecoveryDialog(action: String, onDismiss: () -> Unit, onConfirm: (Ch
 }
 
 @Composable
-private fun ConsentDialog(onCancel: () -> Unit, onConfirm: () -> Unit) {
-    var informed by remember { mutableStateOf(false) }
-    var consented by remember { mutableStateOf(false) }
-    var notEmergency by remember { mutableStateOf(false) }
+private fun ConsentDialog(onCancel: () -> Unit, onConfirm: (ConsentBasis) -> Unit) {
+    var basis by remember { mutableStateOf(ConsentBasis.DEFAULT) }
+    var confirmed by remember { mutableStateOf(emptySet<String>()) }
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text("Confirm recording consent") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    informed to "All participants have been informed",
-                    consented to "All required participants consented",
-                    notEmergency to "This is not an emergency or third-party call",
-                ).forEachIndexed { index, (checked, label) ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ConsentBasis.entries.forEach { choice ->
+                        FilterChip(selected = basis == choice, onClick = { basis = choice; confirmed = emptySet() }, label = { Text(choice.label) })
+                    }
+                }
+                basis.confirmations.forEach { label ->
+                    val checked = label in confirmed
                     Row(Modifier.toggleable(checked, role = Role.Checkbox, onValueChange = {
-                        when (index) { 0 -> informed = it; 1 -> consented = it; else -> notEmergency = it }
+                        confirmed = if (it) confirmed + label else confirmed - label
                     }), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked, null)
                         Text(label, Modifier.padding(start = 8.dp))
                     }
                 }
-                Text("In Nevada, a phone call needs the consent of everybody on it. Laws differ elsewhere; when you are not sure, or a call crosses a state line, get everybody's consent.")
+                Text("In Nevada, an in person conversation needs the consent of one person in it. A phone call needs the consent of everybody on it. Other places can have stricter rules.")
             }
         },
-        confirmButton = { Button(onClick = onConfirm, enabled = informed && consented && notEmergency) { Text("Continue to microphone permission") } },
+        confirmButton = { Button(onClick = { onConfirm(basis) }, enabled = confirmed.containsAll(basis.confirmations)) { Text("Continue to microphone permission") } },
         dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
     )
 }

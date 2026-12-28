@@ -82,8 +82,8 @@ class DeviceFlowTest {
     @Test fun aRecordingNeedsConsentAndIsSavedAndReadBack() {
         screen.onNodeWithText("Record with consent").performClick()
         screen.onNodeWithText("Continue to microphone permission").assertIsNotEnabled()
-        listOf("All participants have been informed", "All required participants consented", "This is not an emergency or third-party call")
-            .forEach { screen.onNodeWithText(it).performClick() }
+        // In person is the default and asks only for the consent of the user.
+        screen.onNodeWithText("I am in this conversation and I agree to record it").performClick()
         val started = SystemClock.elapsedRealtime()
         screen.onNodeWithText("Continue to microphone permission").performClick()
         waitForText("Stop recording")
@@ -95,12 +95,30 @@ class DeviceFlowTest {
         val saved = archive.list().single()
         assertEquals("VERIFIED", saved.record.quality.state)
         assertEquals("granted", saved.record.consent.status)
+        assertEquals("one_party_in_person", saved.record.consent.noticeMode)
         assertTrue("${saved.native.durationMs} ms recorded in $passed ms", saved.native.durationMs!! in 2_500..passed)
 
         val exported = File(app.cacheDir, "export.wav")
         archive.exportAudio(saved.record.id, Uri.fromFile(exported))
         assertEquals(saved.native.durationMs, WavStreamInspector.inspect(exported.inputStream()).durationMs)
         exported.delete()
+    }
+
+    @Test fun aPhoneCallNeedsTheConsentOfEverybody() {
+        val next = "Continue to microphone permission"
+        screen.onNodeWithText("Record with consent").performClick()
+        screen.onNodeWithText("I am in this conversation and I agree to record it").performClick()
+        screen.onNodeWithText("Phone call on speaker").performClick()
+        listOf("Everybody on the call knows about the recording", "Everybody on the call agreed", "This is not an emergency call").forEach {
+            screen.onNodeWithText(next).assertIsNotEnabled()
+            screen.onNodeWithText(it).performClick()
+        }
+        screen.onNodeWithText(next).performClick()
+        waitForText("Stop recording")
+        Thread.sleep(2_000)
+        screen.onNodeWithText("Stop recording").performClick()
+        waitForText("Recording verified and saved")
+        assertEquals("all_parties_phone_call", archive.list().single().record.consent.noticeMode)
     }
 
     @Test fun storedFilesAreEncrypted() {
@@ -165,7 +183,7 @@ class DeviceFlowTest {
         screen.waitUntil(5_000) { !settings.getBoolean("recordingNotice", true) }
         try {
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                app.startForegroundService(RecordingService.startIntent(app))
+                app.startForegroundService(RecordingService.startIntent(app, com.purpleindustries.aicallnotes.core.ConsentBasis.DEFAULT))
             }
             waitForChannel("own-recording-quiet")
             val quiet = recordingNotification()!!

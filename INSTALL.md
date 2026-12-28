@@ -39,7 +39,7 @@ unless you turn on encrypted sync in settings.
 
 ## Consent and your notifications
 
-* On Android, record a conversation only after all participants have been informed and any required consent obtained. The app requests microphone permission at the recording step.
+* On Android, an in person recording needs your own consent. A phone call on speaker needs the consent of everybody on it. The app requests microphone permission at the recording step.
 * Android cannot capture another app's call audio. Import only recordings or transcripts that you are authorized to use.
 * Version 2.3.0 lets you choose the notifications in Settings. Notifications are not consent. Read [Las Vegas use](docs/Las_Vegas_Use.md) for the rules in Nevada.
 * If consent is withdrawn, stop recording.

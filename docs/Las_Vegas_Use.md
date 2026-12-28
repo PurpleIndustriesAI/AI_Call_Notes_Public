@@ -27,7 +27,9 @@ These steps are for version 2.3.0.
 
 Android shows a microphone dot while any app records. The app cannot remove it.
 
-The app asks you to confirm that everybody was informed and agreed before each recording. This is stricter than Nevada law for in person conversations.
+Before each recording the app asks for consent. In person is the default: you confirm that you are in the conversation and agree to record it. For a phone call on speaker, you confirm that everybody on the call agreed. The app stores your choice with the recording.
+
+You must be in the conversation yourself. Your consent does not cover a conversation between other people.
 
 ## Sources
 

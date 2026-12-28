@@ -29,7 +29,7 @@ Recording also works when all notifications are off. Two things are outside the 
 
 ## Android
 
-The app records the microphone of the phone after you confirm consent. It also imports audio and text that you may use. It cannot record the sound of phone calls or of other call apps. It needs Android 12 or newer on an ARM64 phone.
+The app records the microphone of the phone after you confirm consent. In person is the default and needs only your own consent. For a phone call on speaker, you confirm that everybody on the call agreed. It also imports audio and text that you may use. It cannot record the sound of phone calls or of other call apps. It needs Android 12 or newer on an ARM64 phone.
 
 ## Desktop reference implementation
 

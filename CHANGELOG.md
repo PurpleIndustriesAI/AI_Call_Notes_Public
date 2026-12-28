@@ -5,6 +5,7 @@
 ### Added
 * Android: a switch for a detailed or a quiet recording notification. The quiet one is silent, has no timer and stays off the lock screen. A change also applies to a running recording.
 * Android: a button that opens the notification page of the app in Android, where you can turn off all notifications.
+* Android: in person recording needs only the consent of the user and is the default. A phone call on speaker needs the consent of everybody. Each recording stores which one applied.
 * Desktop: a `settings` command that shows and saves your notice choices, with the recording indicator as one of them.
 * Las Vegas guide with the consent rules of Nevada.
 
@@ -20,7 +21,7 @@
 * The public repository has the name `AI_Call_Notes_Public`.
 
 ### Tested
-* 51 desktop tests, 29 Android unit tests and 7 tests on an Android 16 emulator passed. A recording with all notifications off was saved and verified on the emulator.
+* 51 desktop tests, 33 Android unit tests and 8 tests on an Android 16 emulator passed. A recording with all notifications off was saved and verified on the emulator.
 * Not tested: a physical phone, the look of the new settings, and the Android page that the new button opens. The emulator has no Settings app and returns black screenshots.
 
 ## 2.2.1, 27 December 2026, release candidate

@@ -1,6 +1,6 @@
 # AI Call Notes source and documentation index
 
-Audit 2026-12-27. 131 categorized files.
+Audit 2026-12-28. 133 categorized files.
 
 | File | Category | Tags |
 | --- | --- | --- |
@@ -49,6 +49,7 @@ Audit 2026-12-27. 131 categorized files.
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/contacts/ContactPicker.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/contacts/ContactPicker.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallModels.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallModels.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallPolicy.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallPolicy.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/core/ConsentBasis.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/ConsentBasis.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingConsentGate.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingConsentGate.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingNotice.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingNotice.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/detection/PhoneCallDetectionReceiver.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/detection/PhoneCallDetectionReceiver.kt) | Android application | mobile, source |
@@ -83,6 +84,7 @@ Audit 2026-12-27. 131 categorized files.
 | [android/app/src/main/res/values/themes.xml](android/app/src/main/res/values/themes.xml) | Android application | mobile, source |
 | [android/app/src/main/res/xml/data_extraction_rules.xml](android/app/src/main/res/xml/data_extraction_rules.xml) | Android application | mobile, source |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/core/CallPolicyTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/core/CallPolicyTest.kt) | Android tests | mobile, regression |
+| [android/app/src/test/java/com/purpleindustries/aicallnotes/core/ConsentBasisTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/core/ConsentBasisTest.kt) | Android tests | mobile, regression |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingConsentGateTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingConsentGateTest.kt) | Android tests | mobile, regression |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingNoticeTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingNoticeTest.kt) | Android tests | mobile, regression |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/media/PcmChunkerTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/media/PcmChunkerTest.kt) | Android tests | mobile, regression |

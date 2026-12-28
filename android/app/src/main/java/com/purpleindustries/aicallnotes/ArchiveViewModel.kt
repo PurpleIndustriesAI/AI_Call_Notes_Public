@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.purpleindustries.aicallnotes.contacts.ContactPicker
 import com.purpleindustries.aicallnotes.core.ArchiveEnvelope
 import com.purpleindustries.aicallnotes.core.CallPolicy
+import com.purpleindustries.aicallnotes.core.ConsentBasis
 import com.purpleindustries.aicallnotes.core.RecordingConsentGate
 import com.purpleindustries.aicallnotes.core.RecordingNotice
 import com.purpleindustries.aicallnotes.drive.DriveSyncWorker
@@ -51,6 +52,7 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
     )
 
     private val recordingConsentGate = RecordingConsentGate()
+    private var confirmedBasis = ConsentBasis.DEFAULT
     private val app = application as CallNotesApplication
     private val archive = app.archive
     private val models = ModelManager(application)
@@ -105,8 +107,9 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         recordingConsentGate.clear()
         _state.update { it.copy(showConsent = false) }
     }
-    fun consentApproved(): Boolean {
+    fun consentApproved(basis: ConsentBasis): Boolean {
         val approved = recordingConsentGate.confirm()
+        if (approved) confirmedBasis = basis
         _state.update { it.copy(showConsent = false) }
         return approved
     }
@@ -150,7 +153,7 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         _state.update { it.copy(showConsent = false) }
         runCatching {
             val context = getApplication<Application>()
-            context.startForegroundService(RecordingService.startIntent(context))
+            context.startForegroundService(RecordingService.startIntent(context, confirmedBasis))
         }.onFailure { _state.update { it.copy(error = "Android could not start the visible recording service") } }
     }
 
