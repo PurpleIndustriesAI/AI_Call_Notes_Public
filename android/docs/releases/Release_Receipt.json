@@ -1,0 +1,56 @@
+{
+  "checked_at": "2026-12-27T16:13:50-08:00",
+  "source_commit": "c7991ac8ffa48ab3c27648087d5835dc378f7190",
+  "source_tree": "68b07f095b6740c96b2a5191a030066a8c7002c9",
+  "source_base": "cc6f25483cbe2893b0a14fed1fc6c34b43089a95",
+  "source_patch_sha256": "865b8b340e342c05793a1f7cebb48d6d0f871cc56b6e2a38c61743b1422b3039",
+  "unit_test_counts": {
+    "tests": 26,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Hint": 1,
+    "Warning": 15
+  },
+  "prior_picker_regression": "Export crashed on an AOSP ATD with no DocumentsUI. The signed candidate reports a recoverable error for both pickers.",
+  "native_aar_provenance": {
+    "Aar": "sherpa-onnx-2.0.4.aar",
+    "Sha256": "1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc",
+    "Length": 58117176,
+    "Release": "v2.0.4"
+  },
+  "maven_count": 114,
+  "observed_checks": [
+    "Clean emulator installation, package 2.2.1 and version code 2.",
+    "The consent action is disabled until the three confirmations are selected.",
+    "Granting microphone permission returned to the library without starting recording.",
+    "Backgrounding discarded the pending consent.",
+    "Fresh consent started the synthetic recording and a recording notification was present.",
+    "The synthetic recording was saved after Stop.",
+    "The saved item was visible after reopening the app.",
+    "Playback entered the playing state. Host audio was disabled.",
+    "Recovery input was masked, and cancelling discarded the synthetic passphrase.",
+    "Export recovery key reported the missing Android file picker without crashing.",
+    "Import recovery key reported the missing Android file picker without crashing.",
+    "The original synthetic recording remained in the library after both picker failures.",
+    "No crash report for the app appeared in the emulator crash buffer."
+  ],
+  "compiled_backup_policy": {
+    "cloud_backup_exclusions": 9,
+    "device_transfer_exclusions": 9
+  },
+  "apk_page_alignment": "Verified with zipalign for both APKs at 16 KB",
+  "accessibility": {
+    "talkback_installed": false,
+    "ui_accessibility_nodes_checked": true,
+    "screen_reader_audio_checked": false
+  },
+  "host_audio_disabled": true,
+  "actual_arm64_phone_tested": false,
+  "remote_dependabot_alerts": "GitHub API reported disabled",
+  "sent_to_whatsapp": false,
+  "model": "Codex GPT-6 with Codex swarm review",
+  "emulator_images": "The earlier AOSP ATD frame dumps were solid black and were excluded."
+}

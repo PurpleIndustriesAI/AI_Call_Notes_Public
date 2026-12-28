@@ -1,0 +1,12 @@
+AI Call Notes is released under the MIT license in LICENSE.
+
+The Android application packages native components from sherpa-onnx and ONNX Runtime. The upstream sherpa-onnx 2.0.4 distribution is covered by the Apache License 2.0. ONNX Runtime is covered by its MIT license. AndroidX components use the Apache License 2.0. The checked-in Gradle wrapper is the upstream Gradle 8.13 wrapper, verified against the published SHA256.
+
+Bundled license texts are under licenses/. The release dependency inventory is at android/docs/releases/Runtime_SBOM.json. The advisory results apply to the public components that were queried; coverage of nested native dependencies is incomplete.
+
+Upstream sources
+https://github.com/k2-fsa/sherpa-onnx/tree/v2.0.4
+https://github.com/microsoft/onnxruntime
+https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt
+https://developer.android.com/jetpack/androidx
+https://gradle.org/release-checksums/

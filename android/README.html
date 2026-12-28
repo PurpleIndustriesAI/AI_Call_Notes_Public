@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>AI Call Notes for Android</title><style>:root{color-scheme:light dark;--t:#1c2024;--b:#fff;--s:#f1f3f5;--g:#5c6570}@media(prefers-color-scheme:dark){:root{--t:#e6e8ea;--b:#15181b;--s:#22272c;--g:#a8adb4}}body{font:16px/1.55 system-ui,sans-serif;color:var(--t);background:var(--b);max-width:980px;margin:32px auto;padding:0 20px}h2{margin-top:1.8em}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--s);padding:8px;text-align:left;vertical-align:top}code,pre{background:var(--s);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}pre{padding:12px;white-space:pre-wrap}svg{width:100%;height:auto;margin:10px 0}.l{fill:var(--t);font-size:14px}.q{fill:var(--g);font-size:13px}.ok{fill:#27764a}.bad{fill:#b3452c}.line{stroke:var(--g);stroke-width:2}.band{fill:#27764a}.gap{fill:#b3452c}</style></head><body><h1>AI Call Notes for Android</h1>
+<p>Version 2.2.1 (version code 2), release candidate, 27 December 2026. Tags: android, build, tests, signing, limits. Source review only; not a verified APK.</p>
+<h2>In short</h2>
+<p>A Kotlin app for Android 12 and newer. It records its own microphone session after a confirmed consent, imports recordings and texts that other apps share, and keeps everything encrypted on the phone. It cannot record the sound of phone, WhatsApp, Discord, Teams or Zoom calls, because Android gives no app that sound.</p>
+<p><a href="Consumer_Quick_Start_2.2.1.md">Quick start for the verified release</a>.</p>
+<h2>State</h2>
+<p>The following results were reported for the previous version 2.2.0. They do not establish acceptance of 2.2.1. Fresh consent lifecycle, model setup, signing and real device acceptance remain pending.</p>
+<table><tr><th>Part</th><th>State</th></tr><tr><td>Record, stop, save, check, play</td><td>Tested on an Android 16 test phone (virtual)</td></tr><tr><td>Share a recording or a text into the app, export, delete</td><td>Tested there</td></tr><tr><td>Archive after the app was ended and started again</td><td>Tested there</td></tr><tr><td>Stored files hold no readable sound or title</td><td>Tested there</td></tr><tr><td>Speech to text</td><td>Needs three Whisper files (encoder, decoder, tokens). Not tested</td></tr><tr><td>Google Drive backup</td><td>Needs a client number from Google at build time. Not tested</td></tr><tr><td>A real phone, long recordings</td><td>Not tested</td></tr></table>
+<h2>Build</h2>
+<p>Needed: Java 17, Android SDK platform 36, build tools 36.0.0, Gradle 8.13, and the speech library <code>sherpa-onnx-2.0.4.aar</code> (58 MB, from the releases page of k2-fsa/sherpa-onnx) in <code>app/libs</code>. The library is not in the repository.</p>
+<pre>gradle :app:testDebugUnitTest
+gradle :app:connectedDebugAndroidTest
+gradle :app:assembleRelease</pre>
+<p>The release build gives one file per processor type: <code>arm64-v8a</code> for phones, <code>x86_64</code> for the test phone.</p>
+<h2>Signing</h2>
+<p>Set the environment variable <code>AI_CALL_NOTES_SIGNING</code> to a file outside the repository with the lines <code>file=</code>, <code>alias=</code> and <code>password=</code>. Without it the release build is unsigned. Keep the key: an update can only be installed over the old version when it has the same key.</p>
+<h2>What was repaired on 19 December 2026</h2>
+<p>The source had never been compiled. These were the faults:</p>
+<ul>
+<li>Four test libraries were missing in the version list.</li>
+<li>The Google sign in called a method that does not exist, and two parts of the app received the answer of Google.</li>
+<li>Uploads used a wrong call for their length.</li>
+<li>A refused recording, for example during a phone call, ended the whole app. The notification now comes first, then the checks.</li>
+<li>The check for a long silence fired after one second instead of 15.</li>
+<li>The bottom bar showed the letters A, B and C instead of icons, and many texts showed internal words.</li>
+</ul>
+<h2>How to go back</h2>
+<p>The previous Android release identity was 2.2.0, version code 1. A rollback requires a supported owner approved recovery procedure and preservation of existing encrypted records. Do not force a downgrade or uninstall to bypass package checks.</p></body></html>

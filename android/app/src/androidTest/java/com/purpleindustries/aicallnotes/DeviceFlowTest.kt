@@ -1,0 +1,170 @@
+package com.purpleindustries.aicallnotes
+
+import android.Manifest
+import android.content.ContentValues
+import android.content.Intent
+import android.net.Uri
+import android.os.SystemClock
+import android.provider.MediaStore
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import com.purpleindustries.aicallnotes.media.WavFile
+import com.purpleindustries.aicallnotes.media.WavStreamInspector
+import com.purpleindustries.aicallnotes.recording.RecordingService
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.PI
+import kotlin.math.sin
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Drives the installed app on a device: record, stop, read back, import, share, export, delete. */
+@RunWith(AndroidJUnit4::class)
+class DeviceFlowTest {
+    @get:Rule(order = 0) val permissions: GrantPermissionRule =
+        GrantPermissionRule.grant(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
+    @get:Rule(order = 1) val screen = createAndroidComposeRule<MainActivity>()
+
+    private val app get() = screen.activity.application as CallNotesApplication
+    private val archive get() = app.archive
+
+    private lateinit var firstIntent: Intent
+
+    @Before fun emptyArchive() {
+        firstIntent = screen.activity.intent
+        archive.list().forEach { archive.delete(it.record.id) }
+    }
+
+    /** The test tool finds the screen by its first intent, and a shared file replaces that one. */
+    @After fun restoreIntent() {
+        screen.activity.intent = firstIntent
+    }
+
+    private fun waitForText(text: String, seconds: Long = 20) =
+        screen.waitUntil(seconds * 1_000) { screen.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun tone(seconds: Int): ByteArray {
+        val pcm = ByteBuffer.allocate(seconds * 16_000 * 2).order(ByteOrder.LITTLE_ENDIAN)
+        repeat(seconds * 16_000) { pcm.putShort((sin(2 * PI * 440 * it / 16_000) * 8_000).toInt().toShort()) }
+        return WavFile.header(pcm.capacity()) + pcm.array()
+    }
+
+    /** A shared sound file, the way a phone's own recorder offers one. */
+    private fun sharedRecording(bytes: ByteArray, name: String): Uri {
+        val resolver = app.contentResolver
+        val uri = requireNotNull(resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, "audio/x-wav")
+        }))
+        resolver.openOutputStream(uri)!!.use { it.write(bytes) }
+        return uri
+    }
+
+    @Test fun aRecordingNeedsConsentAndIsSavedAndReadBack() {
+        screen.onNodeWithText("Record with consent").performClick()
+        screen.onNodeWithText("Continue to microphone permission").assertIsNotEnabled()
+        listOf("All participants have been informed", "All required participants consented", "This is not an emergency or third-party call")
+            .forEach { screen.onNodeWithText(it).performClick() }
+        val started = SystemClock.elapsedRealtime()
+        screen.onNodeWithText("Continue to microphone permission").performClick()
+        waitForText("Stop recording")
+        Thread.sleep(4_000)
+        screen.onNodeWithText("Stop recording").performClick()
+        waitForText("Recording verified and saved")
+        val passed = SystemClock.elapsedRealtime() - started
+
+        val saved = archive.list().single()
+        assertEquals("VERIFIED", saved.record.quality.state)
+        assertEquals("granted", saved.record.consent.status)
+        assertTrue("${saved.native.durationMs} ms recorded in $passed ms", saved.native.durationMs!! in 2_500..passed)
+
+        val exported = File(app.cacheDir, "export.wav")
+        archive.exportAudio(saved.record.id, Uri.fromFile(exported))
+        assertEquals(saved.native.durationMs, WavStreamInspector.inspect(exported.inputStream()).durationMs)
+        exported.delete()
+    }
+
+    @Test fun storedFilesAreEncrypted() {
+        val bytes = tone(2)
+        val record = archive.importAudio(sharedRecording(bytes, "encrypted_${System.nanoTime()}.wav"), "other_import")
+        val probe = bytes.copyOfRange(44, 44 + 64)
+        val files = app.noBackupFilesDir.walkTopDown().filter(File::isFile).toList()
+        assertTrue(files.isNotEmpty())
+        files.forEach { file ->
+            val stored = file.readBytes()
+            assertFalse("${file.name} holds readable sound", stored.decodeToString().contains("RIFF") || contains(stored, probe))
+            assertFalse("${file.name} holds a readable title", stored.decodeToString().contains("encrypted_"))
+        }
+        val exported = File(app.cacheDir, "back.wav")
+        archive.exportAudio(record.record.id, Uri.fromFile(exported))
+        assertTrue(bytes.contentEquals(exported.readBytes()))
+        exported.delete()
+    }
+
+    private fun contains(all: ByteArray, part: ByteArray): Boolean =
+        (0..all.size - part.size).any { start -> part.indices.all { all[start + it] == part[it] } }
+
+    @Test fun aSharedRecordingOpensAndPlays() {
+        val uri = sharedRecording(tone(3), "shared_${System.nanoTime()}.wav")
+        screen.activity.startActivity(Intent(screen.activity, MainActivity::class.java).setAction(Intent.ACTION_SEND).setType("audio/x-wav")
+            .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        screen.waitUntil(20_000) { archive.list().isNotEmpty() }
+        waitForText("Playback")
+        screen.onNodeWithText("Play").performClick()
+        waitForText("Pause")
+    }
+
+    @Test fun sharedTextBecomesASearchableTranscript() {
+        screen.activity.startActivity(Intent(screen.activity, MainActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, "Please send the invoice for the repair on Monday").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        waitForText("Transcript imported locally")
+        val saved = archive.list().single()
+        assertEquals("finance", saved.native.category)
+        val exported = File(app.cacheDir, "text.srt")
+        archive.exportTranscript(saved.record.id, Uri.fromFile(exported), "srt")
+        assertTrue(exported.readText().contains("invoice"))
+        exported.delete()
+        archive.delete(saved.record.id)
+        assertTrue(archive.list().isEmpty())
+    }
+
+    /** A refused start used to end the service before its notification, which stops the whole app. */
+    @Test fun aStartWithoutConsentIsRefusedAndTheAppKeepsRunning() {
+        RecordingService.status.value = RecordingService.RecordingStatus()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            app.startForegroundService(Intent(app, RecordingService::class.java).setAction(RecordingService.ACTION_START))
+        }
+        screen.waitUntil(10_000) { RecordingService.status.value.message.contains("was not started") }
+        Thread.sleep(6_000)
+        assertFalse(RecordingService.status.value.active)
+        assertTrue(archive.list().isEmpty())
+        screen.onNodeWithText("Record with consent").assertIsDisplayed()
+    }
+
+    @Test fun everyTabOpens() {
+        screen.onNodeWithText("Sources").performClick()
+        waitForText("Where recordings come from")
+        screen.onNodeWithText("Settings").performClick()
+        waitForText("Speech to text on this phone")
+        screen.onAllNodesWithText("Library").onFirst().performClick()
+        waitForText("Record with consent")
+        assertNotNull(screen.activity)
+    }
+}

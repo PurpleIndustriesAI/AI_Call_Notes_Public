@@ -1,0 +1,63 @@
+{
+  "nodes": [
+    {
+      "id": "guide",
+      "type": "file",
+      "file": "android/README.md",
+      "x": 0,
+      "y": 0,
+      "width": 300,
+      "height": 130
+    },
+    {
+      "id": "release",
+      "type": "file",
+      "file": "android/docs/releases/v2.2.1.md",
+      "x": 400,
+      "y": 0,
+      "width": 300,
+      "height": 130
+    },
+    {
+      "id": "privacy",
+      "type": "file",
+      "file": "android/docs/privacy_and_maintenance.md",
+      "x": 400,
+      "y": 220,
+      "width": 300,
+      "height": 130
+    },
+    {
+      "id": "feedback",
+      "type": "text",
+      "text": "Use public Issues with fictional examples and no personal data.",
+      "x": 0,
+      "y": 220,
+      "width": 300,
+      "height": 130
+    }
+  ],
+  "edges": [
+    {
+      "id": "guideRelease",
+      "fromNode": "guide",
+      "fromSide": "right",
+      "toNode": "release",
+      "toSide": "left"
+    },
+    {
+      "id": "releasePrivacy",
+      "fromNode": "release",
+      "fromSide": "bottom",
+      "toNode": "privacy",
+      "toSide": "top"
+    },
+    {
+      "id": "guideFeedback",
+      "fromNode": "guide",
+      "fromSide": "bottom",
+      "toNode": "feedback",
+      "toSide": "top"
+    }
+  ]
+}

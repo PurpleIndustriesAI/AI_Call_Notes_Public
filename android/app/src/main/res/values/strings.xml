@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Call Notes</string>
+    <string name="recording_channel">Recording session</string>
+    <string name="recording_notification">Recording your app-owned microphone session</string>
+</resources>

@@ -1,0 +1,29 @@
+name: Android feature request
+description: Suggest an improvement to AI Call Notes for Android
+title: "[Android feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the task with a fictional example. Leave out real recordings, transcripts, contact details, recovery keys, passphrases and screenshots that contain private information.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Explain the task and where the current flow gets in your way.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What change would help?
+      description: Describe the outcome you want, including accessibility needs that affect this task.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This request uses fictional examples and contains no recordings, transcripts, identifiers or secrets.
+          required: true

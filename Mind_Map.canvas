@@ -1,0 +1,63 @@
+{
+  "nodes": [
+    {
+      "id": "project",
+      "type": "file",
+      "file": "README.md",
+      "x": 0,
+      "y": 60,
+      "width": 220,
+      "height": 95
+    },
+    {
+      "id": "android",
+      "type": "file",
+      "file": "android/README.md",
+      "x": 310,
+      "y": -60,
+      "width": 245,
+      "height": 95
+    },
+    {
+      "id": "release",
+      "type": "file",
+      "file": "android/docs/releases/v2.2.1.md",
+      "x": 310,
+      "y": 60,
+      "width": 245,
+      "height": 95
+    },
+    {
+      "id": "desktop",
+      "type": "file",
+      "file": "INSTALL.md",
+      "x": 310,
+      "y": 180,
+      "width": 245,
+      "height": 95
+    }
+  ],
+  "edges": [
+    {
+      "id": "map1",
+      "fromNode": "project",
+      "fromSide": "right",
+      "toNode": "android",
+      "toSide": "left"
+    },
+    {
+      "id": "map2",
+      "fromNode": "project",
+      "fromSide": "right",
+      "toNode": "release",
+      "toSide": "left"
+    },
+    {
+      "id": "map3",
+      "fromNode": "project",
+      "fromSide": "right",
+      "toNode": "desktop",
+      "toSide": "left"
+    }
+  ]
+}

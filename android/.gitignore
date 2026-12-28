@@ -1,0 +1,9 @@
+# Built files, this computer's paths, the speech library (58 MB, fetched by its checksum) and signing keys
+.gradle/
+.kotlin/
+build/
+local.properties
+app/libs/*.aar
+*.jks
+*.keystore
+*.apk

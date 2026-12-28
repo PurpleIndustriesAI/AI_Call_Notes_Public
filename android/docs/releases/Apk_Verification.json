@@ -1,0 +1,42 @@
+[
+  {
+    "abi": "arm64-v8a",
+    "sha256": "d6e2ed50889b1742188764fabc4d0fcec684cb30e4ebd072167e13e99aef5024",
+    "signer_sha256": "523085ee6df05588fddeab2d8cc76292a5a99fbe2855b7d4fd9bcffd1fd6025f",
+    "signature_v2": true,
+    "bytes": 40590869,
+    "permissions": [
+      "uses-permission: name='android.permission.INTERNET'",
+      "uses-permission: name='android.permission.POST_NOTIFICATIONS'",
+      "uses-permission: name='android.permission.READ_PHONE_STATE'",
+      "uses-permission: name='android.permission.RECORD_AUDIO'",
+      "uses-permission: name='android.permission.FOREGROUND_SERVICE'",
+      "uses-permission: name='android.permission.FOREGROUND_SERVICE_MICROPHONE'",
+      "uses-permission: name='android.permission.WAKE_LOCK'",
+      "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'",
+      "uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'",
+      "permission: com.purpleindustries.aicallnotes.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+      "uses-permission: name='com.purpleindustries.aicallnotes.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+    ]
+  },
+  {
+    "abi": "x86_64",
+    "sha256": "1e9a58e9f1560b2bf29af007403e6994ba1c9244ebecc48ff2bc2eed09db8070",
+    "signer_sha256": "523085ee6df05588fddeab2d8cc76292a5a99fbe2855b7d4fd9bcffd1fd6025f",
+    "signature_v2": true,
+    "bytes": 45163486,
+    "permissions": [
+      "uses-permission: name='android.permission.INTERNET'",
+      "uses-permission: name='android.permission.POST_NOTIFICATIONS'",
+      "uses-permission: name='android.permission.READ_PHONE_STATE'",
+      "uses-permission: name='android.permission.RECORD_AUDIO'",
+      "uses-permission: name='android.permission.FOREGROUND_SERVICE'",
+      "uses-permission: name='android.permission.FOREGROUND_SERVICE_MICROPHONE'",
+      "uses-permission: name='android.permission.WAKE_LOCK'",
+      "uses-permission: name='android.permission.ACCESS_NETWORK_STATE'",
+      "uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'",
+      "permission: com.purpleindustries.aicallnotes.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+      "uses-permission: name='com.purpleindustries.aicallnotes.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'"
+    ]
+  }
+]

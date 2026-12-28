@@ -1,0 +1,8 @@
+{
+  "checked_utc": "2026-12-27T23:57:51.678354+00:00",
+  "service": "OSV API",
+  "maven_components": 114,
+  "scope": "Public package names and versions only. Native libraries are inventoried separately; embedded dependency coverage is not established.",
+  "status": "completed",
+  "matches": []
+}

@@ -1,0 +1,43 @@
+name: Android bug report
+description: Report a problem with AI Call Notes for Android
+title: "[Android bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a fictional example. Leave out real recordings, transcripts, contact details, recovery keys, passphrases and screenshots that contain private information.
+  - type: input
+    id: app_version
+    attributes:
+      label: App version
+      placeholder: "2.2.1"
+    validations:
+      required: true
+  - type: input
+    id: android_version
+    attributes:
+      label: Android version and device class
+      placeholder: "Android 15, ARM64 phone"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the screens and buttons in order. Include relevant accessibility settings or permissions if they affect the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result
+      description: Describe what you expected and what happened. Paraphrase errors containing private details.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report uses fictional examples and contains no recordings, transcripts, identifiers or secrets.
+          required: true

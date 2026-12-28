@@ -1,0 +1,51 @@
+ID,Scenario,Expected result,Required environment,Status,Evidence
+CAP01,Android stock unsupported direct capture,No claim of recording; native import offered,Physical device,NOT RUN,No physical Android device on this host
+CAP02,Samsung native recording share,Original audio imports; hash and source preserved,Physical S26 and Fold8,NOT RUN,No physical Samsung device on this host
+CAP03,User granted folder unavailable or revoked,Clear fallback to share; no permission bypass,Physical Android,NOT RUN,No physical Android device on this host
+CAP04,iPhone native Notes export,Explicit import works or accurately reports unsupported export,Physical iPhone,NOT RUN,No physical iPhone on this host
+CAP05,Third party messenger or carrier call on iOS,No false CallKit capture capability,Physical iPhone,NOT RUN,No physical iPhone on this host
+CONS01,Consent missing/refused/unknown jurisdiction,Own capture blocked or stopped; import consent marked unknown,Unit and device,PASS,tests/test_core.py (test_import_consent_label; test_emergency_call_not_recorded)
+CONS02,Mandatory announcement present,Cannot disable or override through app,Physical device,PASS,tests/test_core.py (test_mandatory_notice_not_overridable) and tests/test_caller_privacy.py (test_mandatory_notices_stay_on); device check not run
+CONS03,Participant added to own call,Pause until required consent confirmed,VoIP integration,PASS,tests/test_core.py (test_participant_added_pause) unit logic; live VoIP integration not run
+CONS04,Emergency call,No recording or interception,Simulated test only,PASS,tests/test_core.py (test_emergency_call_not_recorded)
+QUAL01,Valid complete audio fixture,Integrity passes; completeness based only on available telemetry,Unit,PASS,tests/test_core.py (test_quality_states; test_parse_failure_not_success)
+QUAL02,Empty truncated corrupt file,Failed or partial; no success label,Unit,PASS,tests/test_core.py (test_empty_audio_fails; test_parse_failure_not_success)
+QUAL03,Long silence and clipped speech,Warnings with calibrated confidence,Unit,PASS,tests/test_core.py (test_parse_failure_not_success warnings)
+QUAL04,Mono single speaker and unknown expected duration,Unknown coverage; no false both-side verification,Unit,PASS,tests/test_core.py (test_mono_unknown_coverage)
+QUAL05,Missing remote stream on own VoIP,Live warning; incomplete coverage after finalization,VoIP integration,NOT RUN,No VoIP integration available on this host
+QUAL06,Storage full process killed interruption,Recover partial files without false success,Physical device,NOT RUN,Atomic store covered by test_atomic_store_and_recovery but physical interruption not tested
+QUAL07,Tampered original or downloaded bytes,Hash mismatch; quarantine and report,Unit/integration,PASS,tests/test_core.py (test_tamper_hash_mismatch)
+AI01,English Cantonese Mandarin Japanese,Report actual accuracy and latency by language,Benchmark,NOT RUN,No benchmark fixtures or provider run on this host
+AI02,Transcript containing malicious instructions,Treat as data; no external actions,Unit/integration,PASS,tests/test_core.py (test_malicious_transcript_is_data)
+AI03,Low confidence summary or deadline,Uncertainty and timestamp evidence displayed,Unit,PASS,tests/test_core.py (test_low_confidence_flagged)
+AI04,Manual tag and transcript edits,Persist edits; reprocessing does not overwrite,Unit/integration,PASS,tests/test_core.py (test_manual_edit_not_overwritten)
+SYNC01,Offline capture and import,Local functionality works; queue resumes,Physical device,NOT RUN,Durable queue unit covered by test_durable_queue_restart but physical offline run not done
+SYNC02,Upload interrupted retry duplicate,Exactly one logical call; reconcile objects,Integration,PASS,tests/test_core.py (test_dedup_one_logical_call)
+SYNC03,Two device concurrent edit/delete,Conflicts surfaced; tombstones honored,Integration,PASS,tests/test_core.py (test_conflicts_tombstones)
+SYNC04,Token revoked account switched quota exhausted,No cross-account leak; retry or reauth state,Integration,PASS,tests/test_core.py (test_no_cross_account_leak) unit policy; live provider states not tested
+SYNC05,Fresh device recovery with correct vault key,Restore and verify originals and metadata,Physical devices,NOT RUN,No second physical device on this host
+SYNC06,Wrong or lost vault key,No plaintext disclosure; accurate recovery limitation,Integration,PASS,tests/test_core.py (test_vault_roundtrip wrong key case)
+SEC01,Malicious or huge imported media,Bounded safe parser; no path escape,Fuzz/integration,PASS,tests/test_core.py (test_bounded_media)
+SEC02,Local-only mode,No network transfer of call content,Network inspection,PASS,tests/test_core.py (test_local_only_policy); live network inspection not run
+SEC03,Repository and logs audit,No real calls PII secrets or insecure defaults,Local audit,PASS,Repo audit of all files: generic content only, no PII or credentials present
+UI01,Fold unfold rotation resize,State retained; no clipped controls,Physical Fold8,NOT RUN,No physical Fold device on this host
+UI02,Accessibility and permission denial,Usable UI; explicit degraded states,Physical devices,NOT RUN,No physical devices on this host
+PERF01,10k calls and burst import,Report measured p95 latency memory and throughput,Benchmark,NOT RUN,No benchmark run on this host
+PERF02,Two hour own VoIP soak and route changes,Report actual coverage power and interruptions,Physical device/VoIP,NOT RUN,No VoIP or soak environment on this host
+REL01,Android and iOS build and tests,Build logs and actual results; no invented passes,Toolchain,NOT RUN,No Android or iOS toolchain on this host
+MULTI01,Android source detection matrix,Observed call events and confidence per app; no unsupported capture claim,Physical Android,NOT RUN,Source matrix unit covered by test_matrix_no_universal_capture_claim; device detection not run
+MULTI02,iOS CallKit observation,System events only; unknown source and background limitations shown,Physical iPhone,NOT RUN,No physical iPhone on this host
+MULTI03,Notification access revoke and unrelated notifications,Detection disabled; unrelated contents not retained,Physical Android,NOT RUN,No physical Android device on this host
+MULTI04,Missed rejected duplicate and overlapping calls,No false confirmed recording; deduplicated candidates,Synthetic and devices,PASS,tests/test_core.py (test_dedup_repeated_notifications); device overlap not tested
+MULTI05,Teams recording and transcript event,Authorized artifact import; policy denial handled,Authorized Teams tenant,NOT RUN,No authorized Teams tenant available
+MULTI06,Zoom cloud recording and transcript,Verified webhook and authorized artifact retrieval,Authorized Zoom account,NOT RUN,No authorized Zoom account available
+MULTI07,Discord authorized voice integration,Visible participant; consent checks and DAVE compatibility or unsupported,Authorized test server,NOT RUN,No authorized Discord test server available
+MULTI08,Personal messenger unsupported audio,Explicit import or unavailable status; no interception,Physical devices,NOT RUN,No physical devices on this host
+MULTI09,Provider webhook replay and tenant isolation,Reject invalid events; no cross-account download,Integration harness,NOT RUN,No provider integration harness on this host
+MULTI10,Transcript only provider artifact,Text searchable; audio unavailable and quality unknown,Synthetic,PASS,tests/test_core.py (test_transcript_only_artifact)
+MULTI11,Automatic ASR after import and restart,Durable queue produces timestamped text and correct revision,Devices and fixtures,PASS,tests/test_core.py (test_durable_queue_restart; test_drain_produces_results; test_finalize_transcript)
+MULTI12,Multilingual and mixed speech,Measured accuracy and uncertainty; manual language override,Reference fixtures,NOT RUN,No reference audio fixtures on this host
+MULTI13,Transcript and audio export,TXT JSON SRT VTT and linked playback when audio exists,Devices,PASS,tests/test_core.py (test_export_formats; test_links_in_export); device playback not tested
+MULTI14,New participant or withdrawn consent,Pause or stop capture; preserve mandatory notices,Authorized test calls,NOT RUN,No authorized test calls on this host
+MULTI15,Per source coverage and source UI,Measured detection precision and recall; unsupported explicit,Physical devices,NOT RUN,No physical devices on this host
+MULTI16,Provider transcript versus local ASR,Both artifacts retain provenance; edits and indexing preserved,Integration harness,PASS,tests/test_core.py (test_merge_keeps_provenance) unit; provider harness not run

@@ -1,0 +1,630 @@
+{
+  "audit_date": "2026-12-27",
+  "files": [
+    {
+      "path": ".github/ISSUE_TEMPLATE/android_bug.yml",
+      "category": "Feedback",
+      "tags": "issues, reporting"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/android_feature.yml",
+      "category": "Feedback",
+      "tags": "issues, reporting"
+    },
+    {
+      "path": ".gitignore",
+      "category": "Project tools",
+      "tags": "configuration, local workflow"
+    },
+    {
+      "path": "ACCEPTANCE_TESTS.csv",
+      "category": "Desktop tests",
+      "tags": "Python, regression"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "category": "Project guides",
+      "tags": "setup, reference"
+    },
+    {
+      "path": "Folder_Index.json",
+      "category": "Repository index",
+      "tags": "inventory, navigation"
+    },
+    {
+      "path": "INSTALL.md",
+      "category": "Project guides",
+      "tags": "setup, reference"
+    },
+    {
+      "path": "LICENSE",
+      "category": "Licensing",
+      "tags": "copyright, dependencies"
+    },
+    {
+      "path": "Mind_Map.canvas",
+      "category": "Repository index",
+      "tags": "inventory, navigation"
+    },
+    {
+      "path": "NOTICE.txt",
+      "category": "Licensing",
+      "tags": "copyright, dependencies"
+    },
+    {
+      "path": "PRIVACY.md",
+      "category": "Project guides",
+      "tags": "setup, reference"
+    },
+    {
+      "path": "README.md",
+      "category": "Project guides",
+      "tags": "setup, reference"
+    },
+    {
+      "path": "TABLE_OF_CONTENTS.html",
+      "category": "Repository index",
+      "tags": "inventory, navigation"
+    },
+    {
+      "path": "TABLE_OF_CONTENTS.md",
+      "category": "Repository index",
+      "tags": "inventory, navigation"
+    },
+    {
+      "path": "aicallnotes/__init__.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/app.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/archive.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/consent.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/detection.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/diarization.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/engines.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/enrichment.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/export_search.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/models.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/quality.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/schema.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/sources.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/store.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/sync.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "aicallnotes/transcription.py",
+      "category": "Desktop application",
+      "tags": "Python, source"
+    },
+    {
+      "path": "android/.gitignore",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/Consumer_Quick_Start_2.2.1.md",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/README.html",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/README.md",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/Review_Fresh_Consent_And_Release_20261227.md",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/app/build.gradle.kts",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/app/proguard-rules.pro",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/app/src/androidTest/java/com/purpleindustries/aicallnotes/DeviceFlowTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/app/src/main/AndroidManifest.xml",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ArchiveViewModel.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/CallNotesApplication.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/MainActivity.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/contacts/ContactPicker.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallModels.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallPolicy.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingConsentGate.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/detection/PhoneCallDetectionReceiver.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/drive/DriveAuthManager.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/drive/DriveClient.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/drive/DriveSyncEngine.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/drive/DriveSyncWorker.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/media/AudioPlayer.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/media/MediaPcmDecoder.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/media/PcmChunker.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/media/WavFile.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/media/WavPcmReader.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/media/WavStreamInspector.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/recording/RecordingService.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/security/ExportVault.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/security/KeyProtector.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/security/ObjectVault.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/security/RecoveryKeyManager.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/security/SecretVault.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/storage/ArchiveStore.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/ModelManager.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/SherpaTranscriber.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/TranscriptionCoordinator.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ui/CallNotesApp.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ui/PlainWords.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ui/Theme.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/res/drawable/ic_launcher.xml",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/res/drawable/ic_library.xml",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/res/drawable/ic_settings.xml",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/res/drawable/ic_sources.xml",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/res/values/strings.xml",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/res/values/themes.xml",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/res/xml/data_extraction_rules.xml",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/core/CallPolicyTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingConsentGateTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/media/PcmChunkerTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/media/WavFileTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/media/WavStreamInspectorTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/security/ExportVaultTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/ui/PlainWordsTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/build.gradle.kts",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/docs/build_release_docs.mjs",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/doc_index.html",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/doc_index.md",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/index.html",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/privacy_and_maintenance.html",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/privacy_and_maintenance.md",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/release.canvas",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/releases/Advisory_Summary.json",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/releases/Apk_Verification.json",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/releases/Release_Receipt.json",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/releases/Runtime_SBOM.json",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/releases/SHA256SUMS.txt",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/releases/v2.2.1.html",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/docs/releases/v2.2.1.md",
+      "category": "Android guides",
+      "tags": "mobile, release"
+    },
+    {
+      "path": "android/gradle.properties",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/gradle/libs.versions.toml",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/gradle/wrapper/LICENSE.gradle",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/gradle/wrapper/NOTICE.gradle",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/gradle/wrapper/gradle-wrapper.jar",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/gradle/wrapper/gradle-wrapper.properties",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/gradlew",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/gradlew.bat",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "android/settings.gradle.kts",
+      "category": "Android build",
+      "tags": "Gradle, packaging"
+    },
+    {
+      "path": "fetch_models.py",
+      "category": "Project tools",
+      "tags": "configuration, local workflow"
+    },
+    {
+      "path": "licenses/APACHE-2.0.txt",
+      "category": "Licensing",
+      "tags": "copyright, dependencies"
+    },
+    {
+      "path": "licenses/onnxruntime-LICENSE.txt",
+      "category": "Licensing",
+      "tags": "copyright, dependencies"
+    },
+    {
+      "path": "licenses/sherpa-onnx-LICENSE.txt",
+      "category": "Licensing",
+      "tags": "copyright, dependencies"
+    },
+    {
+      "path": "pyproject.toml",
+      "category": "Project tools",
+      "tags": "configuration, local workflow"
+    },
+    {
+      "path": "run_ai_call_notes.bat",
+      "category": "Project tools",
+      "tags": "configuration, local workflow"
+    },
+    {
+      "path": "spec_a/Call_Archive_Qwen4_V2/ACCEPTANCE_TESTS.csv",
+      "category": "Specifications",
+      "tags": "architecture, behavior"
+    },
+    {
+      "path": "spec_a/Call_Archive_Qwen4_V2/MULTI_PLATFORM_CALLS.md",
+      "category": "Specifications",
+      "tags": "architecture, behavior"
+    },
+    {
+      "path": "spec_a/Call_Archive_Qwen4_V2/SOURCES.md",
+      "category": "Specifications",
+      "tags": "architecture, behavior"
+    },
+    {
+      "path": "spec_a/Call_Archive_Qwen4_V2/START_HERE.md",
+      "category": "Specifications",
+      "tags": "architecture, behavior"
+    },
+    {
+      "path": "spec_b/Call_Archive_Qwen4_V2/ACCEPTANCE_TESTS.csv",
+      "category": "Specifications",
+      "tags": "architecture, behavior"
+    },
+    {
+      "path": "spec_b/Call_Archive_Qwen4_V2/MULTI_PLATFORM_CALLS.md",
+      "category": "Specifications",
+      "tags": "architecture, behavior"
+    },
+    {
+      "path": "spec_b/Call_Archive_Qwen4_V2/SOURCES.md",
+      "category": "Specifications",
+      "tags": "architecture, behavior"
+    },
+    {
+      "path": "spec_b/Call_Archive_Qwen4_V2/START_HERE.md",
+      "category": "Specifications",
+      "tags": "architecture, behavior"
+    },
+    {
+      "path": "tests/test_caller_privacy.py",
+      "category": "Desktop tests",
+      "tags": "Python, regression"
+    },
+    {
+      "path": "tests/test_core.py",
+      "category": "Desktop tests",
+      "tags": "Python, regression"
+    },
+    {
+      "path": "tools/build_source_index.py",
+      "category": "Repository index",
+      "tags": "inventory, navigation"
+    }
+  ]
+}
