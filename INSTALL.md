@@ -30,6 +30,8 @@ unless you turn on encrypted sync in settings.
    supported installation route. Do not change security settings to work around
    a refusal. android/README.md has build requirements, test reports and limits. See [Android quick start](android/Consumer_Quick_Start_2.2.1.md) after the verified 2.2.1 release is available.
 
+After the installation, tap **Get speech to text** once. This needs version 2.3.0. See [Simple setup](docs/Simple_Setup.md).
+
 ## Use it
 * Import a recording: `python -m aicallnotes.app --root data --models models import yourfile.m4a --title "Team call"`.
 * List the queue: `python -m aicallnotes.app --root data --models models queue`.

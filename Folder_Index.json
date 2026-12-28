@@ -212,6 +212,36 @@
       "tags": "mobile, source"
     },
     {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ai/CallNotesPrompt.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptAuth.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptHttp.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptNotes.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptProtocol.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptVault.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
       "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/contacts/ContactPicker.kt",
       "category": "Android application",
       "tags": "mobile, source"
@@ -297,6 +327,21 @@
       "tags": "mobile, source"
     },
     {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/processing/AutomaticNotes.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/processing/ResultNotice.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/processing/SpeechSetup.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
       "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/recording/RecordingService.kt",
       "category": "Android application",
       "tags": "mobile, source"
@@ -342,7 +387,17 @@
       "tags": "mobile, source"
     },
     {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/SpeechModelDownload.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
       "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/TranscriptionCoordinator.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/ui/AiSections.kt",
       "category": "Android application",
       "tags": "mobile, source"
     },
@@ -395,6 +450,21 @@
       "path": "android/app/src/main/res/xml/data_extraction_rules.xml",
       "category": "Android application",
       "tags": "mobile, source"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/ChatGptTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/SpeechModelDownloadTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/TinyServer.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
     },
     {
       "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/core/CallPolicyTest.kt",
@@ -570,6 +640,16 @@
       "path": "docs/Las_Vegas_Use.md",
       "category": "Project guides",
       "tags": "Las Vegas, authorship"
+    },
+    {
+      "path": "docs/Simple_Setup.html",
+      "category": "Project guides",
+      "tags": "setup, ChatGPT, Claude"
+    },
+    {
+      "path": "docs/Simple_Setup.md",
+      "category": "Project guides",
+      "tags": "setup, ChatGPT, Claude"
     },
     {
       "path": "docs/Who_Changed_What.html",

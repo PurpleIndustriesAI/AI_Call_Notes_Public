@@ -25,9 +25,11 @@ Use **Settings** for language, retention, optional result notifications and opti
 
 Version 2.3.0 is in development on the `dev` branch and has no installer yet. It adds **Notifications and indicators** to Settings: a switch for a detailed or a quiet recording notification, and a button that opens the page where Android turns off all notifications of the app. **Record with consent** starts with **In person** and asks only for your own consent. **Phone call on speaker** asks for the consent of everybody on the call. See [Las Vegas use](../docs/Las_Vegas_Use.md) for the consent rules in Nevada.
 
+Version 2.3.0 also gets speech to text with one button, writes transcripts by itself and can write notes with your ChatGPT plan. See [Simple setup](../docs/Simple_Setup.md).
+
 Google Drive backup is optional and requires a configured build and connection. Keep a portable recovery key and its passphrase separate if you use encrypted backup. The passphrase is masked in the app. Store it privately and use the Android picker to choose a destination. If the picker is unavailable, the app displays an error and leaves your archive intact.
 
-Local transcription needs compatible `encoder.onnx`, `decoder.onnx` and `tokens.txt` files from a verified model release. Check the model instructions before importing them.
+In version 2.2.1, local transcription needs compatible `encoder.onnx`, `decoder.onnx` and `tokens.txt` files from a verified model release. Check the model instructions before importing them.
 
 ## What we verified
 

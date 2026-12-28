@@ -65,6 +65,14 @@ data class NativeMetadata(
     val notificationEnabled: Boolean = true,
 )
 
+/** A transcript that is not finished yet. */
+@Serializable
+data class TranscriptProgress(
+    val language: String,
+    val windows: Int,
+    val segments: List<TranscriptSegment>,
+)
+
 @Serializable
 data class TranscriptRevision(
     val revision: Int,

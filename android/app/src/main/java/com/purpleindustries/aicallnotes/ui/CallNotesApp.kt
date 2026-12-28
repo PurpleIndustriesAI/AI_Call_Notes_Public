@@ -49,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -62,14 +63,16 @@ import com.purpleindustries.aicallnotes.R
 import com.purpleindustries.aicallnotes.core.ArchiveEnvelope
 import com.purpleindustries.aicallnotes.core.CallPolicy
 import com.purpleindustries.aicallnotes.core.ConsentBasis
-import com.purpleindustries.aicallnotes.transcription.ModelManager
+
+private const val SETTINGS_TAB = 2
+private const val WIDE_SCREEN_DP = 840
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CallNotesApp(
     viewModel: ArchiveViewModel,
     onImport: () -> Unit,
-    onModelImport: (ModelManager.ModelFile) -> Unit,
+    ai: AiActions,
     onExport: (String, String) -> Unit,
     onContact: () -> Unit,
     onNotificationsPermission: () -> Unit,
@@ -96,6 +99,7 @@ fun CallNotesApp(
             if (viewModel.consentApproved(basis)) onMicrophonePermission()
         })
     }
+    if (state.chatGptWelcome) ChatGptWelcome(onManageUsage = { viewModel.chatGptWelcomeSeen(); ai.manageUsage() }, onDismiss = viewModel::chatGptWelcomeSeen)
     if (showImportSource) {
         ImportSourceDialog(
             onDismiss = { showImportSource = false },
@@ -156,11 +160,17 @@ fun CallNotesApp(
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text(state.busyLabel, Modifier.padding(horizontal = 20.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium)
             }
+            state.automaticWork?.let {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text(it, Modifier.padding(horizontal = 20.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium)
+            }
             state.error?.let { MessageBanner(it, true, viewModel::dismissMessages) }
             state.notice?.let { MessageBanner(it, false, viewModel::dismissMessages) }
             when (tab) {
                 0 -> LibraryScreen(
                     state = state,
+                    ai = ai,
+                    onSettings = { tab = SETTINGS_TAB },
                     onSearch = viewModel::query,
                     onSelect = viewModel::select,
                     onRecord = viewModel::requestConsent,
@@ -189,7 +199,7 @@ fun CallNotesApp(
                 1 -> SourcesScreen()
                 else -> SettingsScreen(
                     state = state,
-                    onModelImport = onModelImport,
+                    ai = ai,
                     onLanguage = viewModel::setLanguage,
                     onRetention = viewModel::setRetention,
                     onApplyRetention = viewModel::applyRetention,
@@ -220,6 +230,8 @@ fun CallNotesApp(
 @Composable
 private fun LibraryScreen(
     state: ArchiveViewModel.UiState,
+    ai: AiActions,
+    onSettings: () -> Unit,
     onSearch: (String) -> Unit,
     onSelect: (String?) -> Unit,
     onRecord: () -> Unit,
@@ -242,27 +254,34 @@ private fun LibraryScreen(
 ) {
     val selected = state.items.firstOrNull { it.record.id == state.selectedId }
     Column(Modifier.fillMaxSize()) {
-        RecordingBanner(state, onRecord, onStop, onImport)
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = onSearch,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-            label = { Text("Search titles, contacts, tags, notes and transcripts") },
-            singleLine = true,
-        )
+        // On a phone an open record gets the whole screen. A running recording always stays visible.
+        val onlyRecord = selected != null && LocalConfiguration.current.screenWidthDp < WIDE_SCREEN_DP
+        if (!onlyRecord || state.recording.active) RecordingBanner(state, onRecord, onStop, onImport)
+        if (onlyRecord) {
+            TextButton(onClick = { onSelect(null) }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("Back to all recordings") }
+        } else {
+            SetupCard(state, ai)
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = onSearch,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                label = { Text("Search titles, contacts, tags, notes and transcripts") },
+                singleLine = true,
+            )
+        }
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            if (maxWidth >= 840.dp) {
+            if (maxWidth >= WIDE_SCREEN_DP.dp) {
                 Row(Modifier.fillMaxSize()) {
                     CallList(state, onSelect, Modifier.width(360.dp).fillMaxHeight())
                     VerticalDivider()
                     Box(Modifier.weight(1f).fillMaxHeight()) {
-                        DetailPane(selected, state, onPlay, onPause, onResume, onSeek, onTranscribe, onLanguage, onSaveTranscript, onSaveDetails, onContact, onRemoveContact, onRetention, onConsent, onExport, onDelete)
+                        DetailPane(selected, state, ai, onSettings, onPlay, onPause, onResume, onSeek, onTranscribe, onLanguage, onSaveTranscript, onSaveDetails, onContact, onRemoveContact, onRetention, onConsent, onExport, onDelete)
                     }
                 }
             } else if (selected == null) {
                 CallList(state, onSelect, Modifier.fillMaxSize())
             } else {
-                DetailPane(selected, state, onPlay, onPause, onResume, onSeek, onTranscribe, onLanguage, onSaveTranscript, onSaveDetails, onContact, onRemoveContact, onRetention, onConsent, onExport, onDelete)
+                DetailPane(selected, state, ai, onSettings, onPlay, onPause, onResume, onSeek, onTranscribe, onLanguage, onSaveTranscript, onSaveDetails, onContact, onRemoveContact, onRetention, onConsent, onExport, onDelete)
             }
         }
     }
@@ -323,6 +342,8 @@ private fun VerticalDivider() {
 private fun DetailPane(
     envelope: ArchiveEnvelope?,
     state: ArchiveViewModel.UiState,
+    ai: AiActions,
+    onSettings: () -> Unit,
     onPlay: (String, Int) -> Unit,
     onPause: () -> Unit,
     onResume: () -> Unit,
@@ -343,7 +364,7 @@ private fun DetailPane(
         return
     }
     val id = envelope.record.id
-    var title by rememberSaveable(id) { mutableStateOf(envelope.record.title.orEmpty()) }
+    var title by rememberSaveable(id, envelope.record.title) { mutableStateOf(envelope.record.title.orEmpty()) }
     var tags by rememberSaveable(id) { mutableStateOf(envelope.record.tags.joinToString(", ")) }
     var notes by rememberSaveable(id) { mutableStateOf(envelope.record.notes.orEmpty()) }
     var transcript by rememberSaveable(id, envelope.native.transcriptRevision) {
@@ -366,6 +387,7 @@ private fun DetailPane(
                 }
             }
         }
+        item { NotesSection(envelope, state, ai, onSettings) }
         item {
             Text("Transcript", style = MaterialTheme.typography.titleMedium)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -376,7 +398,7 @@ private fun DetailPane(
             Button(onClick = { onTranscribe(id) }, enabled = state.modelStatus.ready && envelope.native.audioObject != null && !state.busy) {
                 Text(if (envelope.segments.isEmpty()) "Transcribe locally" else "Re-transcribe locally")
             }
-            if (!state.modelStatus.ready) Text("Speech to text needs three model files. Add them in Settings first.", style = MaterialTheme.typography.bodySmall)
+            if (!state.modelStatus.ready) Text("Get speech to text on the first screen or in Settings.", style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(value = transcript, onValueChange = { transcript = it }, modifier = Modifier.fillMaxWidth(), minLines = 5, label = { Text("Editable transcript") })
             Button(onClick = { onSaveTranscript(id, transcript) }, enabled = !state.busy) { Text("Save transcript revision") }
             envelope.segments.forEach { segment ->
@@ -445,7 +467,7 @@ private fun SourcesScreen() {
 @Composable
 private fun SettingsScreen(
     state: ArchiveViewModel.UiState,
-    onModelImport: (ModelManager.ModelFile) -> Unit,
+    ai: AiActions,
     onLanguage: (String) -> Unit,
     onRetention: (Int) -> Unit,
     onApplyRetention: () -> Unit,
@@ -469,14 +491,11 @@ private fun SettingsScreen(
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Privacy and local processing", style = MaterialTheme.typography.headlineSmall)
-        Text("Local-only by default. Android backup is disabled for customer content. Exports require a user-selected destination.")
+        Text("Everything stays on this phone until you connect ChatGPT, use a backup or share something.")
         HorizontalDivider()
-        Text("Speech to text on this phone", style = MaterialTheme.typography.titleMedium)
-        Text(state.modelStatus.message)
-        ModelManager.ModelFile.entries.forEach { role ->
-            OutlinedButton(onClick = { onModelImport(role) }, enabled = !state.busy) { Text("Import ${role.fileName}") }
-        }
-        Text("Model files are checked by SHA-256. Recognition quality and language performance still require device testing.", style = MaterialTheme.typography.bodySmall)
+        SpeechSettings(state, ai)
+        HorizontalDivider()
+        ChatGptSettings(state, ai)
         HorizontalDivider()
         Text("Google Drive encrypted backup", style = MaterialTheme.typography.titleMedium)
         Text(if (state.driveConnected) "Connected with minimum drive.file scope" else "Not connected")

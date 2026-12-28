@@ -44,6 +44,15 @@
       "y": 300,
       "width": 245,
       "height": 95
+    },
+    {
+      "id": "simple_setup",
+      "type": "file",
+      "file": "docs/Simple_Setup.md",
+      "x": 310,
+      "y": 420,
+      "width": 245,
+      "height": 95
     }
   ],
   "edges": [
@@ -73,6 +82,13 @@
       "fromNode": "project",
       "fromSide": "right",
       "toNode": "las_vegas",
+      "toSide": "left"
+    },
+    {
+      "id": "map5",
+      "fromNode": "project",
+      "fromSide": "right",
+      "toNode": "simple_setup",
       "toSide": "left"
     }
   ]

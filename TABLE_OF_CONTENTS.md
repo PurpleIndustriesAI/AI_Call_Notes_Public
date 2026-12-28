@@ -1,6 +1,6 @@
 # AI Call Notes source and documentation index
 
-Audit 2026-12-28. 133 categorized files.
+Audit 2026-12-28. 149 categorized files.
 
 | File | Category | Tags |
 | --- | --- | --- |
@@ -46,6 +46,12 @@ Audit 2026-12-28. 133 categorized files.
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/ArchiveViewModel.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ArchiveViewModel.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/CallNotesApplication.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/CallNotesApplication.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/MainActivity.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/MainActivity.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/ai/CallNotesPrompt.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ai/CallNotesPrompt.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptAuth.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptAuth.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptHttp.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptHttp.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptNotes.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptNotes.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptProtocol.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptProtocol.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptVault.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ai/ChatGptVault.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/contacts/ContactPicker.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/contacts/ContactPicker.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallModels.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallModels.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallPolicy.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallPolicy.kt) | Android application | mobile, source |
@@ -63,6 +69,9 @@ Audit 2026-12-28. 133 categorized files.
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/media/WavFile.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/media/WavFile.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/media/WavPcmReader.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/media/WavPcmReader.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/media/WavStreamInspector.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/media/WavStreamInspector.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/processing/AutomaticNotes.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/processing/AutomaticNotes.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/processing/ResultNotice.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/processing/ResultNotice.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/processing/SpeechSetup.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/processing/SpeechSetup.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/recording/RecordingService.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/recording/RecordingService.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/security/ExportVault.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/security/ExportVault.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/security/KeyProtector.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/security/KeyProtector.kt) | Android application | mobile, source |
@@ -72,7 +81,9 @@ Audit 2026-12-28. 133 categorized files.
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/storage/ArchiveStore.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/storage/ArchiveStore.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/ModelManager.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/ModelManager.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/SherpaTranscriber.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/SherpaTranscriber.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/SpeechModelDownload.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/SpeechModelDownload.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/TranscriptionCoordinator.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/transcription/TranscriptionCoordinator.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/ui/AiSections.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ui/AiSections.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/ui/CallNotesApp.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ui/CallNotesApp.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/ui/PlainWords.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ui/PlainWords.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/ui/Theme.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/ui/Theme.kt) | Android application | mobile, source |
@@ -83,6 +94,9 @@ Audit 2026-12-28. 133 categorized files.
 | [android/app/src/main/res/values/strings.xml](android/app/src/main/res/values/strings.xml) | Android application | mobile, source |
 | [android/app/src/main/res/values/themes.xml](android/app/src/main/res/values/themes.xml) | Android application | mobile, source |
 | [android/app/src/main/res/xml/data_extraction_rules.xml](android/app/src/main/res/xml/data_extraction_rules.xml) | Android application | mobile, source |
+| [android/app/src/test/java/com/purpleindustries/aicallnotes/ChatGptTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/ChatGptTest.kt) | Android tests | mobile, regression |
+| [android/app/src/test/java/com/purpleindustries/aicallnotes/SpeechModelDownloadTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/SpeechModelDownloadTest.kt) | Android tests | mobile, regression |
+| [android/app/src/test/java/com/purpleindustries/aicallnotes/TinyServer.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/TinyServer.kt) | Android tests | mobile, regression |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/core/CallPolicyTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/core/CallPolicyTest.kt) | Android tests | mobile, regression |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/core/ConsentBasisTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/core/ConsentBasisTest.kt) | Android tests | mobile, regression |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingConsentGateTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingConsentGateTest.kt) | Android tests | mobile, regression |
@@ -118,6 +132,8 @@ Audit 2026-12-28. 133 categorized files.
 | [android/settings.gradle.kts](android/settings.gradle.kts) | Android build | Gradle, packaging |
 | [docs/Las_Vegas_Use.html](docs/Las_Vegas_Use.html) | Project guides | Las Vegas, authorship |
 | [docs/Las_Vegas_Use.md](docs/Las_Vegas_Use.md) | Project guides | Las Vegas, authorship |
+| [docs/Simple_Setup.html](docs/Simple_Setup.html) | Project guides | setup, ChatGPT, Claude |
+| [docs/Simple_Setup.md](docs/Simple_Setup.md) | Project guides | setup, ChatGPT, Claude |
 | [docs/Who_Changed_What.html](docs/Who_Changed_What.html) | Project guides | Las Vegas, authorship |
 | [docs/Who_Changed_What.md](docs/Who_Changed_What.md) | Project guides | Las Vegas, authorship |
 | [fetch_models.py](fetch_models.py) | Project tools | configuration, local workflow |

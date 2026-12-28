@@ -125,7 +125,7 @@ class DeviceFlowTest {
         val bytes = tone(2)
         val record = archive.importAudio(sharedRecording(bytes, "encrypted_${System.nanoTime()}.wav"), "other_import")
         val probe = bytes.copyOfRange(44, 44 + 64)
-        val files = app.noBackupFilesDir.walkTopDown().filter(File::isFile).toList()
+        val files = app.noBackupFilesDir.walkTopDown().filter { it.isFile && !it.path.contains("/models/") }.toList()
         assertTrue(files.isNotEmpty())
         files.forEach { file ->
             val stored = file.readBytes()
@@ -209,6 +209,63 @@ class DeviceFlowTest {
         assertFalse(RecordingService.status.value.active)
         assertTrue(archive.list().isEmpty())
         screen.onNodeWithText("Record with consent").assertIsDisplayed()
+    }
+
+    /** Text typed into a recording without a transcript used to be lost without a word. */
+    @Test fun aTranscriptCanBeTypedByHand() {
+        val record = archive.importAudio(sharedRecording(tone(2), "typed_${System.nanoTime()}.wav"), "other_import")
+        app.transcription.editTranscript(record.record.id, "We meet on Friday")
+        assertEquals("We meet on Friday", archive.get(record.record.id)!!.segments.single().text)
+    }
+
+    @Test fun anUnfinishedTranscriptIsKeptEncryptedAndRemovedWithItsRecording() {
+        val record = archive.importTranscript("Text")
+        val id = record.record.id
+        val part = com.purpleindustries.aicallnotes.core.TranscriptProgress("en", 3, record.segments)
+        archive.saveProgress(id, part)
+        assertEquals(part, archive.loadProgress(id))
+        archive.delete(id)
+        assertEquals(null, archive.loadProgress(id))
+    }
+
+    @Test fun theChatGptSignInIsKeptEncrypted() {
+        val file = File(app.noBackupFilesDir, "ai/chatgpt.acn")
+        val before = file.takeIf(File::isFile)?.readBytes()
+        val vault = com.purpleindustries.aicallnotes.ai.ChatGptVault(app)
+        val account = com.purpleindustries.aicallnotes.ai.ChatGptAccount("urn:uuid:test", "client", refreshToken = "secret-refresh-token")
+        try {
+            vault.save(account)
+            assertEquals(account, vault.load())
+            assertFalse(file.readBytes().decodeToString().contains("secret-refresh-token"))
+        } finally {
+            if (before == null) file.delete() else file.writeBytes(before)
+        }
+    }
+
+    /**
+     * The real path of a new person: one tap for the setup, share a recording, read the text.
+     * Runs only with "-e speechFile PATH -e speechWord WORD", because it can load 160 MB.
+     */
+    @Test fun oneTapSetupThenARecordingBecomesText() {
+        val arguments = InstrumentationRegistry.getArguments()
+        val path = arguments.getString("speechFile")
+        org.junit.Assume.assumeNotNull(path)
+        val word = arguments.getString("speechWord").orEmpty()
+        val uri = sharedRecording(File(path!!).readBytes(), "speech_${System.nanoTime()}.wav")
+        if (!app.models.status().ready) screen.onNodeWithText("Get speech to text").performClick()
+        screen.activity.startActivity(Intent(screen.activity, MainActivity::class.java).setAction(Intent.ACTION_SEND).setType("audio/x-wav")
+            .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        screen.waitUntil(300_000) { archive.list().singleOrNull()?.segments?.isNotEmpty() == true }
+        val text = archive.list().single().segments.joinToString(" ") { it.text }
+        android.util.Log.i("AICallNotesTest", "Transcript: $text")
+        assertTrue(text, text.contains(word, ignoreCase = true))
+    }
+
+    @Test fun theSetupAndChatGptAreOffered() {
+        if (!app.models.status().ready) waitForText("Set up once")
+        screen.onNodeWithText("Settings").performClick()
+        waitForText("Notes by ChatGPT")
+        if (app.chatGpt.account() == null) screen.onNodeWithText("Continue with ChatGPT").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun everyTabOpens() {
