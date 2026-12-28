@@ -1,8 +1,10 @@
 package com.purpleindustries.aicallnotes
 
 import android.app.Application
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import com.purpleindustries.aicallnotes.core.RecordingNotice
 import com.purpleindustries.aicallnotes.drive.DriveAuthManager
 import com.purpleindustries.aicallnotes.drive.DriveSyncEngine
 import com.purpleindustries.aicallnotes.recording.RecordingService
@@ -24,9 +26,16 @@ class CallNotesApplication : Application() {
         super.onCreate()
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(RecordingService.CHANNEL_ID, "Recording session", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Mandatory visible status for an app-owned microphone recording"
+            NotificationChannel(RecordingNotice.DETAILED.channelId, "Recording session", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Status, timer and Stop button while this app records the microphone"
                 setShowBadge(false)
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(RecordingNotice.QUIET.channelId, "Recording session, quiet", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Silent status and Stop button, without a timer and not on the lock screen"
+                setShowBadge(false)
+                lockscreenVisibility = Notification.VISIBILITY_SECRET
             },
         )
         manager.createNotificationChannel(

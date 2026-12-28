@@ -7,21 +7,16 @@ unless you turn on encrypted sync in settings.
 ## What you need
 * Python 3.10 or newer. On Windows get it from the Microsoft Store or from
   python.org. On macOS and Linux use your normal package manager.
-* About 1.1 GB of free space for the two bundled small models.
+* The `cryptography` package. `python -m pip install .` installs it.
 
 ## Install on Windows
-1. Copy the AI Call Notes folder to a drive of your choice. The default
-   recommendation is the SleepyDrago drive, for example F:\Grok Bot.
-2. Double click run_ai_call_notes.bat. It starts the app hidden, with no
-   console window on your screen.
-3. First run only: fetch the bundled models with
-   `python fetch_models.py --models models`. The models are whisper tiny
-   for transcription and a small language model for enrichment. Both files
-   are safetensors only.
+1. Copy the AI Call Notes folder to a drive of your choice.
+2. Run `python -m pip install .` in that folder.
+3. Run `run_ai_call_notes.bat report` in a terminal.
 
 ## Install on macOS and Linux
 1. Copy the folder somewhere you keep your files.
-2. Fetch the models once: `python3 fetch_models.py --models models`.
+2. Run `python3 -m pip install .` in that folder.
 3. Run the app: `python3 -m aicallnotes.app --root data --models models report`
    to see the capability and privacy report.
 
@@ -37,12 +32,14 @@ unless you turn on encrypted sync in settings.
 
 ## Use it
 * Import a recording: `python -m aicallnotes.app --root data --models models import yourfile.m4a --title "Team call"`.
-* Process the queue: `python -m aicallnotes.app --root data --models models queue`.
+* List the queue: `python -m aicallnotes.app --root data --models models queue`.
+* Show your notice choices: `python -m aicallnotes.app --root data settings`.
+* Change one: `python -m aicallnotes.app --root data settings --set recording_indicator=off`.
 * See the report: `python -m aicallnotes.app --root data --models models report`.
 
-## Consent and visible recording
+## Consent and your notifications
 
-* On Android, record a conversation only after all participants have been informed and any required consent obtained. The app requests microphone permission at the recording step and shows a recording indicator.
+* On Android, record a conversation only after all participants have been informed and any required consent obtained. The app requests microphone permission at the recording step.
 * Android cannot capture another app's call audio. Import only recordings or transcripts that you are authorized to use.
-* Optional result notifications are not recording consent. Mandatory recording indicators and provider notices stay active. Turning off extra notices does not grant authority to record.
+* Version 2.3.0 lets you choose the notifications in Settings. Notifications are not consent. Read [Las Vegas use](docs/Las_Vegas_Use.md) for the rules in Nevada.
 * If consent is withdrawn, stop recording.

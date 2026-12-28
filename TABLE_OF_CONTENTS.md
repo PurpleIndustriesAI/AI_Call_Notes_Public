@@ -1,6 +1,6 @@
 # AI Call Notes source and documentation index
 
-Audit 2026-12-27. 125 categorized files.
+Audit 2026-12-27. 131 categorized files.
 
 | File | Category | Tags |
 | --- | --- | --- |
@@ -50,6 +50,7 @@ Audit 2026-12-27. 125 categorized files.
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallModels.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallModels.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallPolicy.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/CallPolicy.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingConsentGate.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingConsentGate.kt) | Android application | mobile, source |
+| [android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingNotice.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingNotice.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/detection/PhoneCallDetectionReceiver.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/detection/PhoneCallDetectionReceiver.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/drive/DriveAuthManager.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/drive/DriveAuthManager.kt) | Android application | mobile, source |
 | [android/app/src/main/java/com/purpleindustries/aicallnotes/drive/DriveClient.kt](android/app/src/main/java/com/purpleindustries/aicallnotes/drive/DriveClient.kt) | Android application | mobile, source |
@@ -83,6 +84,7 @@ Audit 2026-12-27. 125 categorized files.
 | [android/app/src/main/res/xml/data_extraction_rules.xml](android/app/src/main/res/xml/data_extraction_rules.xml) | Android application | mobile, source |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/core/CallPolicyTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/core/CallPolicyTest.kt) | Android tests | mobile, regression |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingConsentGateTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingConsentGateTest.kt) | Android tests | mobile, regression |
+| [android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingNoticeTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingNoticeTest.kt) | Android tests | mobile, regression |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/media/PcmChunkerTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/media/PcmChunkerTest.kt) | Android tests | mobile, regression |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/media/WavFileTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/media/WavFileTest.kt) | Android tests | mobile, regression |
 | [android/app/src/test/java/com/purpleindustries/aicallnotes/media/WavStreamInspectorTest.kt](android/app/src/test/java/com/purpleindustries/aicallnotes/media/WavStreamInspectorTest.kt) | Android tests | mobile, regression |
@@ -112,6 +114,10 @@ Audit 2026-12-27. 125 categorized files.
 | [android/gradlew](android/gradlew) | Android build | Gradle, packaging |
 | [android/gradlew.bat](android/gradlew.bat) | Android build | Gradle, packaging |
 | [android/settings.gradle.kts](android/settings.gradle.kts) | Android build | Gradle, packaging |
+| [docs/Las_Vegas_Use.html](docs/Las_Vegas_Use.html) | Project guides | Las Vegas, authorship |
+| [docs/Las_Vegas_Use.md](docs/Las_Vegas_Use.md) | Project guides | Las Vegas, authorship |
+| [docs/Who_Changed_What.html](docs/Who_Changed_What.html) | Project guides | Las Vegas, authorship |
+| [docs/Who_Changed_What.md](docs/Who_Changed_What.md) | Project guides | Las Vegas, authorship |
 | [fetch_models.py](fetch_models.py) | Project tools | configuration, local workflow |
 | [licenses/APACHE-2.0.txt](licenses/APACHE-2.0.txt) | Licensing | copyright, dependencies |
 | [licenses/onnxruntime-LICENSE.txt](licenses/onnxruntime-LICENSE.txt) | Licensing | copyright, dependencies |

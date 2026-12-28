@@ -21,6 +21,7 @@ import com.purpleindustries.aicallnotes.MainActivity
 import com.purpleindustries.aicallnotes.R
 import com.purpleindustries.aicallnotes.core.CallPolicy
 import com.purpleindustries.aicallnotes.core.Consent
+import com.purpleindustries.aicallnotes.core.RecordingNotice
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -153,7 +154,8 @@ class RecordingService : Service() {
         val buffer = ByteArray(bufferBytes)
         val chunk = ByteArrayOutputStream(MAX_CHUNK_BYTES)
         var totalSamples = 0L
-        var lastNotificationSecond = -1L
+        var lastStatusSecond = -1L
+        var shownNotice: RecordingNotice? = null
         val started = SystemClock.elapsedRealtime()
         try {
             audio.startRecording()
@@ -165,11 +167,17 @@ class RecordingService : Service() {
                     totalSamples += read / 2
                 }
                 val elapsed = (SystemClock.elapsedRealtime() - started) / 1000
-                if (elapsed != lastNotificationSecond) {
-                    lastNotificationSecond = elapsed
+                if (elapsed != lastStatusSecond) {
+                    lastStatusSecond = elapsed
                     status.value = RecordingStatus(true, id, elapsed, "Recording this phone's microphone")
-                    getSystemService(android.app.NotificationManager::class.java)
-                        .notify(NOTIFICATION_ID, notification("Recording · ${formatDuration(elapsed)}", openIntent, stopIntent))
+                    // Read each second, so a change in Settings also applies to a running recording.
+                    val notice = chosenNotice()
+                    if (notice.showsTimer || notice != shownNotice) {
+                        val text = if (notice.showsTimer) "Recording · ${formatDuration(elapsed)}" else "Recording"
+                        getSystemService(android.app.NotificationManager::class.java)
+                            .notify(NOTIFICATION_ID, notification(text, openIntent, stopIntent, notice))
+                        shownNotice = notice
+                    }
                 }
                 if (getSystemService(AudioManager::class.java).mode != AudioManager.MODE_NORMAL ||
                     filesDir.usableSpace < MIN_FREE_BYTES || totalSamples >= MAX_SAMPLES
@@ -239,15 +247,25 @@ class RecordingService : Service() {
         stopSelf()
     }
 
-    private fun notification(text: String, open: PendingIntent, stop: PendingIntent): Notification =
-        NotificationCompat.Builder(this, CHANNEL_ID)
+    private fun chosenNotice(): RecordingNotice = RecordingNotice.of(
+        getSharedPreferences("settings", MODE_PRIVATE).getBoolean(RecordingNotice.PREFERENCE, RecordingNotice.DEFAULT_DETAILED),
+    )
+
+    private fun notification(
+        text: String,
+        open: PendingIntent,
+        stop: PendingIntent,
+        notice: RecordingNotice = chosenNotice(),
+    ): Notification =
+        NotificationCompat.Builder(this, notice.channelId)
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle("AI Call Notes")
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setSilent(notice == RecordingNotice.QUIET)
+            .setVisibility(if (notice.showsOnLockScreen) NotificationCompat.VISIBILITY_PRIVATE else NotificationCompat.VISIBILITY_SECRET)
             .addAction(0, "Stop", stop)
             .build()
 
@@ -290,7 +308,6 @@ class RecordingService : Service() {
     }
 
     companion object {
-        const val CHANNEL_ID = "own-recording"
         const val ACTION_START = "com.purpleindustries.aicallnotes.action.START_OWN_RECORDING"
         const val ACTION_STOP = "com.purpleindustries.aicallnotes.action.STOP_OWN_RECORDING"
         const val EXTRA_CONSENT = "consent"

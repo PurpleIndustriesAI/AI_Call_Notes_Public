@@ -23,3 +23,5 @@ _verify.txt
 _diag_vault.py
 _diag_vault.vbs
 _diag_out.txt
+/build/
+*.egg-info/

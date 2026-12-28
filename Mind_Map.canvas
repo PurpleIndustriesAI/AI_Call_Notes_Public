@@ -35,6 +35,15 @@
       "y": 180,
       "width": 245,
       "height": 95
+    },
+    {
+      "id": "las_vegas",
+      "type": "file",
+      "file": "docs/Las_Vegas_Use.md",
+      "x": 310,
+      "y": 300,
+      "width": 245,
+      "height": 95
     }
   ],
   "edges": [
@@ -57,6 +66,13 @@
       "fromNode": "project",
       "fromSide": "right",
       "toNode": "desktop",
+      "toSide": "left"
+    },
+    {
+      "id": "map4",
+      "fromNode": "project",
+      "fromSide": "right",
+      "toNode": "las_vegas",
       "toSide": "left"
     }
   ]

@@ -4,7 +4,7 @@
 
 Record conversations with consent, import audio or text you are authorized to use, and keep your archive encrypted on your phone. The Library works without an account. AI Call Notes records this phone’s microphone. Use an authorized export to bring in audio from calls or meeting apps.
 
-[Open the 2.2.1 release](https://github.com/PurpleIndustriesAI/AI-Call-Notes/releases/tag/v2.2.1) · [Offline user guide](docs/index.html) · [Version 2.2.1 notes](docs/releases/v2.2.1.md)
+[Open the 2.2.1 release](https://github.com/PurpleIndustriesAI/AI_Call_Notes_Public/releases/tag/v2.2.1) · [Offline user guide](docs/index.html) · [Version 2.2.1 notes](docs/releases/v2.2.1.md)
 
 ## Install
 
@@ -22,6 +22,8 @@ The installer uses package `com.purpleindustries.aicallnotes` and version code `
 ## Settings and privacy
 
 Use **Settings** for language, retention, optional result notifications and optional cellular call detection. Cellular detection saves an entry without collecting audio. The app has a recording indicator and a Stop control during recording.
+
+Version 2.3.0 is in development on the `dev` branch and has no installer yet. It adds **Notifications and indicators** to Settings: a switch for a detailed or a quiet recording notification, and a button that opens the page where Android turns off all notifications of the app. See [Las Vegas use](../docs/Las_Vegas_Use.md) for the consent rules in Nevada.
 
 Google Drive backup is optional and requires a configured build and connection. Keep a portable recovery key and its passphrase separate if you use encrypted backup. The passphrase is masked in the app. Store it privately and use the Android picker to choose a destination. If the picker is unavailable, the app displays an error and leaves your archive intact.
 

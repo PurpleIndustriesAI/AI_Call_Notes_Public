@@ -72,6 +72,7 @@ fun CallNotesApp(
     onExport: (String, String) -> Unit,
     onContact: () -> Unit,
     onNotificationsPermission: () -> Unit,
+    onAndroidNotificationSettings: () -> Unit,
     onMicrophonePermission: () -> Unit,
     onPhoneStatePermission: () -> Unit,
     onDriveConnect: () -> Unit,
@@ -195,6 +196,11 @@ fun CallNotesApp(
                         viewModel.setNotifications(enabled)
                         if (enabled) onNotificationsPermission()
                     },
+                    onDetailedRecordingNotice = { enabled ->
+                        viewModel.setDetailedRecordingNotice(enabled)
+                        if (enabled) onNotificationsPermission()
+                    },
+                    onAndroidNotificationSettings = onAndroidNotificationSettings,
                     onPhoneDetection = { enabled ->
                         if (enabled) onPhoneStatePermission() else viewModel.setPhoneDetection(false)
                     },
@@ -270,7 +276,7 @@ private fun RecordingBanner(state: ArchiveViewModel.UiState, onRecord: () -> Uni
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(if (state.recording.active) "Recording · ${state.recording.elapsedSeconds}s" else "Record a conversation", fontWeight = FontWeight.SemiBold)
             Text(state.recording.message)
-            Text("Uses this phone's microphone and shows a notification while it records. It cannot record phone, WhatsApp, Discord, Teams or Zoom calls.", style = MaterialTheme.typography.bodySmall)
+            Text("Uses this phone's microphone. You choose the notifications in Settings. It cannot record phone, WhatsApp, Discord, Teams or Zoom calls.", style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.recording.active) Button(onClick = onStop) { Text("Stop recording") }
                 else Button(onClick = onRecord, enabled = !state.busy) { Text("Record with consent") }
@@ -443,6 +449,8 @@ private fun SettingsScreen(
     onRetention: (Int) -> Unit,
     onApplyRetention: () -> Unit,
     onNotifications: (Boolean) -> Unit,
+    onDetailedRecordingNotice: (Boolean) -> Unit,
+    onAndroidNotificationSettings: () -> Unit,
     onPhoneDetection: (Boolean) -> Unit,
     onDriveConnect: () -> Unit,
     onDriveDisconnect: () -> Unit,
@@ -493,12 +501,21 @@ private fun SettingsScreen(
             FilterChip(selected = state.retentionDays == days, onClick = { onRetention(days) }, label = { Text(label) })
         }
         OutlinedButton(onClick = onApplyRetention) { Text("Apply retention to local records now") }
+        HorizontalDivider()
+        Text("Notifications and indicators", style = MaterialTheme.typography.titleMedium)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Optional result notifications", Modifier.weight(1f))
+            Text("Result notifications", Modifier.weight(1f))
             Switch(checked = state.notifications, onCheckedChange = onNotifications,
-                modifier = Modifier.semantics { contentDescription = "Optional result notifications" })
+                modifier = Modifier.semantics { contentDescription = "Result notifications" })
         }
-        Text("Mandatory recording indicators remain active regardless of this setting.", style = MaterialTheme.typography.bodySmall)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Detailed recording notification", Modifier.weight(1f))
+            Switch(checked = state.detailedRecordingNotice, onCheckedChange = onDetailedRecordingNotice,
+                modifier = Modifier.semantics { contentDescription = "Detailed recording notification" })
+        }
+        Text("On: a timer and a Stop button. Off: a silent notification with a Stop button, without a timer and not on the lock screen.", style = MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick = onAndroidNotificationSettings) { Text("Turn off all notifications in Android") }
+        Text("Recording also works with all notifications off. Android shows its own microphone dot while any app records; no app can remove it.", style = MaterialTheme.typography.bodySmall)
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Detect cellular calls (not recorded)", Modifier.weight(1f))
@@ -566,7 +583,7 @@ private fun ConsentDialog(onCancel: () -> Unit, onConfirm: () -> Unit) {
                         Text(label, Modifier.padding(start = 8.dp))
                     }
                 }
-                Text("Consent laws vary. Unknown or interstate situations default to all-party consent. Do not use this control to bypass mandatory notices.")
+                Text("In Nevada, a phone call needs the consent of everybody on it. Laws differ elsewhere; when you are not sure, or a call crosses a state line, get everybody's consent.")
             }
         },
         confirmButton = { Button(onClick = onConfirm, enabled = informed && consented && notEmergency) { Text("Continue to microphone permission") } },

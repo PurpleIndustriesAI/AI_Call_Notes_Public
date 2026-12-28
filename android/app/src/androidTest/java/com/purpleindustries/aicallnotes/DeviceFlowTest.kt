@@ -12,8 +12,10 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -143,6 +145,39 @@ class DeviceFlowTest {
         exported.delete()
         archive.delete(saved.record.id)
         assertTrue(archive.list().isEmpty())
+    }
+
+    private fun shownNotifications() = app.getSystemService(android.app.NotificationManager::class.java).activeNotifications
+
+    /** By its number, because Android can add a summary of its own for the same channel. */
+    private fun recordingNotification() = shownNotifications().firstOrNull { it.id == 41 }?.notification
+
+    private fun waitForChannel(id: String) {
+        val end = SystemClock.elapsedRealtime() + 15_000
+        while (recordingNotification()?.channelId != id && SystemClock.elapsedRealtime() < end) Thread.sleep(100)
+        assertEquals("Shown: ${shownNotifications().map { "${it.id} ${it.notification.channelId}" }}", id, recordingNotification()?.channelId)
+    }
+
+    @Test fun theOwnerChoosesTheRecordingNotificationAlsoDuringARecording() {
+        val settings = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        screen.onNodeWithText("Settings").performClick()
+        screen.onNodeWithContentDescription("Detailed recording notification").performScrollTo().performClick()
+        screen.waitUntil(5_000) { !settings.getBoolean("recordingNotice", true) }
+        try {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                app.startForegroundService(RecordingService.startIntent(app))
+            }
+            waitForChannel("own-recording-quiet")
+            val quiet = recordingNotification()!!
+            assertEquals(android.app.Notification.VISIBILITY_SECRET, quiet.visibility)
+            assertEquals("Stop", quiet.actions.single().title.toString())
+            screen.onNodeWithContentDescription("Detailed recording notification").performClick()
+            waitForChannel("own-recording")
+        } finally {
+            settings.edit().remove("recordingNotice").commit()
+            app.startService(Intent(app, RecordingService::class.java).setAction(RecordingService.ACTION_STOP))
+        }
+        screen.waitUntil(20_000) { !RecordingService.status.value.active && archive.list().isNotEmpty() }
     }
 
     /** A refused start used to end the service before its notification, which stops the whole app. */

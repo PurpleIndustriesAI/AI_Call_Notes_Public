@@ -7,11 +7,12 @@
 * Original audio bytes are stored as they are and never replaced by
   processed output.
 
-## Consent and visible recording
+## Consent and your notifications
 
-* Android records only its own microphone after the user confirms that all participants are informed and required consent is obtained. A visible recording indicator remains active. It does not capture another app's call audio.
+* Android records only its own microphone after the user confirms that all participants are informed and required consent is obtained. You choose a detailed or a quiet recording notification, and you can turn off all notifications in Android. Android shows its own microphone dot. The app does not capture another app's call audio.
 * An imported recording has unresolved consent unless separately documented. Import does not prove direct recording or consent.
-* Optional result notifications or extra notices are different from consent and mandatory recording indications. Turning off optional notices does not grant permission to record without informed consent. Provider announcements are never suppressed.
+* Notifications are different from consent. Turning them off does not give permission to record. The app does not suppress provider announcements.
+* In Nevada, a phone call needs the consent of everybody on it. See [Las Vegas use](docs/Las_Vegas_Use.md).
 * Stop recording if consent changes or is withdrawn. Follow the ordinary participant notice requirements that apply to the situation.
 
 ## Data rules

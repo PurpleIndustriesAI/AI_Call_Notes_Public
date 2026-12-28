@@ -20,7 +20,7 @@ Before uninstalling or clearing storage, preserve the records you intend to keep
 | Speech to text is unavailable | Verify a matched encoder, decoder and tokens set before importing models in Settings. |
 | Android accessibility issue | Describe which control you reached and what you heard or expected. Use a fictional example. |
 
-Use [the issue forms](https://github.com/PurpleIndustriesAI/AI-Call-Notes/issues/new/choose) or reply to the person who supplied the installer. Include the app version, phone model, Android version, expected result and visible result. Keep private audio, transcripts, account information and passphrases out of reports.
+Use [the issue forms](https://github.com/PurpleIndustriesAI/AI_Call_Notes_Public/issues/new/choose) or reply to the person who supplied the installer. Include the app version, phone model, Android version, expected result and visible result. Keep private audio, transcripts, account information and passphrases out of reports.
 
 ## Release and security evidence
 

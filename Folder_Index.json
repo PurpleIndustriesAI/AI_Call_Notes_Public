@@ -232,6 +232,11 @@
       "tags": "mobile, source"
     },
     {
+      "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/core/RecordingNotice.kt",
+      "category": "Android application",
+      "tags": "mobile, source"
+    },
+    {
       "path": "android/app/src/main/java/com/purpleindustries/aicallnotes/detection/PhoneCallDetectionReceiver.kt",
       "category": "Android application",
       "tags": "mobile, source"
@@ -397,6 +402,11 @@
       "tags": "mobile, regression"
     },
     {
+      "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/core/RecordingNoticeTest.kt",
+      "category": "Android tests",
+      "tags": "mobile, regression"
+    },
+    {
       "path": "android/app/src/test/java/com/purpleindustries/aicallnotes/media/PcmChunkerTest.kt",
       "category": "Android tests",
       "tags": "mobile, regression"
@@ -540,6 +550,26 @@
       "path": "android/settings.gradle.kts",
       "category": "Android build",
       "tags": "Gradle, packaging"
+    },
+    {
+      "path": "docs/Las_Vegas_Use.html",
+      "category": "Project guides",
+      "tags": "Las Vegas, authorship"
+    },
+    {
+      "path": "docs/Las_Vegas_Use.md",
+      "category": "Project guides",
+      "tags": "Las Vegas, authorship"
+    },
+    {
+      "path": "docs/Who_Changed_What.html",
+      "category": "Project guides",
+      "tags": "Las Vegas, authorship"
+    },
+    {
+      "path": "docs/Who_Changed_What.md",
+      "category": "Project guides",
+      "tags": "Las Vegas, authorship"
     },
     {
       "path": "fetch_models.py",

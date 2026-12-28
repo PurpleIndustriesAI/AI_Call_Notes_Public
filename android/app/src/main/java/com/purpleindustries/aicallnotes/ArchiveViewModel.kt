@@ -9,6 +9,7 @@ import com.purpleindustries.aicallnotes.contacts.ContactPicker
 import com.purpleindustries.aicallnotes.core.ArchiveEnvelope
 import com.purpleindustries.aicallnotes.core.CallPolicy
 import com.purpleindustries.aicallnotes.core.RecordingConsentGate
+import com.purpleindustries.aicallnotes.core.RecordingNotice
 import com.purpleindustries.aicallnotes.drive.DriveSyncWorker
 import com.purpleindustries.aicallnotes.media.AudioPlayer
 import com.purpleindustries.aicallnotes.recording.RecordingService
@@ -42,6 +43,7 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         val language: String = "en",
         val retentionDays: Int = 0,
         val notifications: Boolean = true,
+        val detailedRecordingNotice: Boolean = RecordingNotice.DEFAULT_DETAILED,
         val phoneDetection: Boolean = false,
         val phoneDetectionError: String? = null,
         val driveConfigured: Boolean = false,
@@ -60,6 +62,7 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
             language = preferences.getString("language", "en") ?: "en",
             retentionDays = preferences.getInt("retentionDays", 0),
             notifications = preferences.getBoolean("notifications", true),
+            detailedRecordingNotice = preferences.getBoolean(RecordingNotice.PREFERENCE, RecordingNotice.DEFAULT_DETAILED),
             phoneDetection = preferences.getBoolean(com.purpleindustries.aicallnotes.detection.PhoneCallDetectionReceiver.PHONE_DETECTION_ENABLED, false),
             phoneDetectionError = preferences.getString(com.purpleindustries.aicallnotes.detection.PhoneCallDetectionReceiver.PHONE_DETECTION_ERROR, null),
             driveConfigured = app.driveAuth.configured,
@@ -218,6 +221,15 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
     fun setNotifications(enabled: Boolean) {
         preferences.edit().putBoolean("notifications", enabled).apply()
         _state.update { it.copy(notifications = enabled) }
+    }
+
+    fun setDetailedRecordingNotice(enabled: Boolean) {
+        preferences.edit().putBoolean(RecordingNotice.PREFERENCE, enabled).apply()
+        _state.update { it.copy(detailedRecordingNotice = enabled) }
+    }
+
+    fun notificationSettingsUnavailable() {
+        _state.update { it.copy(error = "Android could not open its notification settings. Open them from the phone's own Settings app.") }
     }
 
     fun setPhoneDetection(enabled: Boolean) = operation("Updating phone-call detection") {

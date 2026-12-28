@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
                     onExport = ::prepareExport,
                     onContact = { contactPicker.launch(null) },
                     onNotificationsPermission = ::requestNotificationPermission,
+                    onAndroidNotificationSettings = ::openAndroidNotificationSettings,
                     onMicrophonePermission = ::requestMicrophonePermission,
                     onPhoneStatePermission = ::requestPhoneStatePermission,
                     onDriveConnect = { viewModel.driveAuthorizationIntent()?.let(driveAuthorization::launch) },
@@ -169,6 +170,16 @@ class MainActivity : ComponentActivity() {
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun openAndroidNotificationSettings() {
+        val settings = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+        try {
+            startActivity(settings)
+        } catch (_: ActivityNotFoundException) {
+            viewModel.notificationSettingsUnavailable()
         }
     }
 
