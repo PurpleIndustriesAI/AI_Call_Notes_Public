@@ -1,73 +1,73 @@
 # AI Call Notes
 
-## Android 2.2.1
+AI Call Notes records conversations and keeps call notes on your own device. It is made primarily for use in Las Vegas, Nevada. You decide which notifications and indicators the app shows. Setup is one tap: **Get speech to text**. ChatGPT can write the notes if you connect it.
 
-Record with consent, import authorized audio or text, and keep an archive on your phone. Install the signed ARM64 release on Android 12 or newer.
+[Download Android 2.3.0, test release](https://github.com/PurpleIndustriesAI/AI_Call_Notes_Public/releases/tag/v2.3.0) · [Android 2.2.1](https://github.com/PurpleIndustriesAI/AI_Call_Notes_Public/releases/tag/v2.2.1) · [Simple setup](docs/Simple_Setup.md) · [Android guide](android/README.md) · [Las Vegas recording rules](docs/Las_Vegas_Use.md) · [Offline rules page](docs/Las_Vegas_Use.html) · [Install](INSTALL.md) · [Privacy](PRIVACY.md) · [Change log](CHANGELOG.md)
 
-[Download the signed Android release](https://github.com/PurpleIndustriesAI/AI-Call-Notes/releases/tag/v2.2.1) · [Android quick start](android/README.md) · [Offline guide](android/docs/index.html) · [Release evidence](android/docs/releases/v2.2.1.md)
+The setup, the ChatGPT connection and the controls below are in version 2.3.0. It is a test release from the `dev` branch and was not tested on a physical phone yet. The 2.2.1 installer can turn off result notifications only.
 
-For Android issues and feature requests, use the [public issue forms](https://github.com/PurpleIndustriesAI/AI-Call-Notes/issues/new/choose). Use fictional examples and keep recordings and account details out of reports.
+## Recording in Las Vegas
 
-The installer is a signed ARM64 build for Android 12 or newer. Please use fictional examples in public reports and keep recordings and account details private.
+| Conversation | Consent needed in Nevada |
+| --- | --- |
+| In person | At least one person in the conversation |
+| Phone call | Everybody on the call |
+
+Your notification choices do not change these rules. Read [Las Vegas use](docs/Las_Vegas_Use.md) for the statutes and their limits.
+
+## Your controls
+
+| Control | Where | Default |
+| --- | --- | --- |
+| Result notifications | Android, Settings | On |
+| Detailed recording notification with a timer | Android, Settings | On |
+| All notifications of the app | Android, Settings, **Turn off all notifications in Android** | Your choice in Android |
+| Transcripts by themselves, on the phone | Android, Settings | On |
+| Notes by ChatGPT | Android, Settings | Not connected |
+| Recording indicator preference | Desktop, `settings` command | On |
+| Consent notice, beep tone, visible prompt and message to participants | Desktop, `settings` command | Off |
+
+Recording also works when all notifications are off. Two things are outside the control of the app: the microphone dot that Android shows while any app records, and the announcements that Zoom, Teams and other providers make.
+
+## Android
+
+The app records the microphone of the phone after you confirm consent. In person is the default and needs only your own consent. For a phone call on speaker, you confirm that everybody on the call agreed. It also imports audio and text that you may use. It cannot record the sound of phone calls or of other call apps. It needs Android 12 or newer on an ARM64 phone.
+
+| Step | What happens | Where |
+| --- | --- | --- |
+| Transcript | Written by itself after a recording, once speech to text is set up | On the phone |
+| Notes by ChatGPT | A title, a summary and a to do list with your own Plus or Pro plan. Only the text is sent | At OpenAI, only if you connect it |
+| Send to Claude | Opens your own Claude app with the transcript. Anthropic does not allow a Claude sign in inside other apps | In your Claude app |
 
 ## Desktop reference implementation
 
-AI Call Notes is a unified, local first call intelligence app. It detects
-calls, imports recordings you already have, transcribes them with a bundled
-small language model on your device, turns each call into links, summaries,
-action items and categories, and keeps everything in a searchable archive.
-Local only by default; cloud sync is opt in and encrypted.
+The desktop part is a command line reference for the archive. It does not record.
 
-Version 2.1.0.
+| Part | Status |
+| --- | --- |
+| Import with a SHA256 hash, queue, report and notice settings | Works from the command line |
+| Search, export, categories, action items and encryption | Library code with tests, no command yet |
+| Speech to text | Not implemented. `process` clears the queue and makes no transcript |
+| Caller notices | The app stores your choices. It does not play or send notices |
 
-## What it does
+Use Python 3.10 or newer on Windows, macOS or Linux.
 
-* Detects calls per source without forcing every source to record the same way.
-* Imports authorized recordings from phone, Teams, Zoom, Discord and others.
-* Transcribes with a bundled small whisper class model, on device, offline.
-* Enriches each call with a bundled small language model (Qwen class 0.5B):
-  links, emails, phone numbers, deadlines, action items, category, summary.
-* Stores originals with SHA 256 hashes, atomic commits and a journal.
-* Optional encrypted Google Drive style backup, local originals kept.
-* Exact full text search over everything, offline.
-* Caller privacy by default: the app is silent toward callers. Extra notices
-  (consent notice, beep tone, visible prompt, message to participants) are
-  user options that ship off and only take effect when you turn them on.
-  Mandatory recording indicators and provider announcements always stay on.
+    python -m pip install .
+    python -m aicallnotes.app report
+    python -m aicallnotes.app import call.mp3 --source phone_android --direction incoming --consent granted
+    python -m aicallnotes.app settings
+    python -m aicallnotes.app settings --set recording_indicator=off --set beep_tone=off
 
-## Requirements
-
-* Python 3.10 or newer on Windows, Mac or Linux.
-* Android: the mobile build uses the same core via the reference guide.
-* No packages required; the core is standard library only.
-
-## Install
-
-1. Put the AI Call Notes folder in a location you control.
-2. Optional, for the bundled small models: run
-   `python fetch_models.py --models models`.
-   The app also works without the models using the deterministic engine.
-3. See INSTALL.md for the full guide for Windows, macOS, Linux and Android.
-
-## Run
-
-Windows: double click `run_ai_call_notes.bat`, or run:
-
-    python -m aicallnotes.app --root data --models models report
-    python -m aicallnotes.app --root data --models models import call.mp3 --source phone_android --direction incoming --consent granted
-
-Commands: `import` a recording, `queue` to run the durable transcription
-queue, `report` for the capability and privacy report.
-
-## Tests
+Run the tests:
 
     python -m unittest discover -s tests
 
-## Privacy
+## Organization
 
-* Everything stays local by default.
-* No credentials or personal data are stored in code or logs.
-* Imports are labeled and never fabricate consent; unknown stays unknown.
-* See PRIVACY.md for the full policy.
+[Source and documentation index](TABLE_OF_CONTENTS.md) · [Offline index](TABLE_OF_CONTENTS.html) · [Mind map](Mind_Map.canvas) · [Who changed what](docs/Who_Changed_What.md)
 
-[Source and documentation index](TABLE_OF_CONTENTS.md) · [Offline index](TABLE_OF_CONTENTS.html)
+Releases are on `main`. New work goes to `dev` first.
+
+## Feedback
+
+Use the [issue forms](https://github.com/PurpleIndustriesAI/AI_Call_Notes_Public/issues/new/choose). Write fictional examples. Do not include recordings, transcripts or account details.

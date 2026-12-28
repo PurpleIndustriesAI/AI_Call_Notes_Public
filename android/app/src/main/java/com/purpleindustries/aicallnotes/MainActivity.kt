@@ -13,6 +13,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import com.purpleindustries.aicallnotes.ai.CallNotesPrompt
+import com.purpleindustries.aicallnotes.processing.AutomaticNotes
+import com.purpleindustries.aicallnotes.ui.AiActions
 import com.purpleindustries.aicallnotes.ui.CallNotesApp
 import com.purpleindustries.aicallnotes.ui.CallNotesTheme
 
@@ -72,13 +75,11 @@ class MainActivity : ComponentActivity() {
                             audioPicker.launch(arrayOf("audio/*", "application/ogg", "video/mp4", "video/webm"))
                         }
                     },
-                    onModelImport = { role ->
-                        viewModel.prepareModel(role)
-                        launchDocumentPicker { modelPicker.launch(arrayOf("*/*")) }
-                    },
+                    ai = aiActions(),
                     onExport = ::prepareExport,
                     onContact = { contactPicker.launch(null) },
                     onNotificationsPermission = ::requestNotificationPermission,
+                    onAndroidNotificationSettings = ::openAndroidNotificationSettings,
                     onMicrophonePermission = ::requestMicrophonePermission,
                     onPhoneStatePermission = ::requestPhoneStatePermission,
                     onDriveConnect = { viewModel.driveAuthorizationIntent()?.let(driveAuthorization::launch) },
@@ -122,6 +123,65 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleIncoming(intent)
+    }
+
+    private fun aiActions() = AiActions(
+        getSpeech = viewModel::getSpeech,
+        importModel = { role ->
+            viewModel.prepareModel(role)
+            launchDocumentPicker { modelPicker.launch(arrayOf("*/*")) }
+        },
+        automaticTranscript = viewModel::setAutomaticTranscript,
+        connectChatGpt = { viewModel.connectChatGpt(::openBrowser, ::returnToApp) },
+        cancelChatGpt = viewModel::cancelChatGpt,
+        disconnectChatGpt = viewModel::disconnectChatGpt,
+        automaticChatGpt = viewModel::setAutomaticChatGpt,
+        manageUsage = { runCatching { openBrowser(CHATGPT_USAGE) }.onFailure { viewModel.shareUnavailable("This phone has no browser") } },
+        writeNotes = viewModel::writeNotes,
+        askClaude = ::askClaude,
+        shareNotes = { id -> envelope(id)?.let { shareText("${it.record.title.orEmpty()}\n\n${it.native.summary}", null) } },
+    )
+
+    private fun envelope(id: String) = viewModel.state.value.items.firstOrNull { it.record.id == id }
+
+    /** The browser of the person, never an app that also answers to this address. The tab opens above this app. */
+    private fun openBrowser(address: String) {
+        val anyPage = Intent(Intent.ACTION_VIEW, Uri.parse("https://")).addCategory(Intent.CATEGORY_BROWSABLE)
+        val browser = packageManager.resolveActivity(anyPage, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+        val page = Intent(Intent.ACTION_VIEW, Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE)
+            .putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
+        if (browser != null && browser != "android") page.setPackage(browser)
+        try {
+            startActivity(page)
+        } catch (_: ActivityNotFoundException) {
+            throw IllegalStateException("This phone has no browser for the sign in")
+        }
+    }
+
+    /** Closes the browser tab. If Android refuses it, the page itself says that the person can go back. */
+    private fun returnToApp() {
+        runCatching {
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
+    }
+
+    private fun askClaude(id: String) {
+        val transcript = envelope(id)?.let(AutomaticNotes::transcriptText).orEmpty()
+        if (transcript.length > MAX_SHARED_TEXT) {
+            viewModel.shareUnavailable("This transcript is too long to share. Take a TXT copy out and add it in Claude")
+            return
+        }
+        shareText(CallNotesPrompt.shareText(transcript), CLAUDE_APP)
+    }
+
+    private fun shareText(text: String, app: String?) {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        val direct = app?.let { Intent(send).setPackage(it) }?.takeIf { it.resolveActivity(packageManager) != null }
+        try {
+            startActivity(direct ?: Intent.createChooser(send, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(componentName)))
+        } catch (_: ActivityNotFoundException) {
+            viewModel.shareUnavailable("No app on this phone can take the text")
+        }
     }
 
     private fun launchDocumentPicker(launch: () -> Unit): Boolean {
@@ -172,6 +232,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun openAndroidNotificationSettings() {
+        val settings = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+        try {
+            startActivity(settings)
+        } catch (_: ActivityNotFoundException) {
+            viewModel.notificationSettingsUnavailable()
+        }
+    }
+
     private fun prepareExport(id: String, format: String) {
         val envelope = viewModel.state.value.items.firstOrNull { it.record.id == id } ?: return
         viewModel.prepareExport(id, format)
@@ -215,5 +285,11 @@ class MainActivity : ComponentActivity() {
         "audio/ogg", "application/ogg" -> "ogg"
         "audio/webm", "video/webm" -> "webm"
         else -> "audio"
+    }
+
+    private companion object {
+        const val CHATGPT_USAGE = "https://chatgpt.com/settings/usage"
+        const val CLAUDE_APP = "com.anthropic.claude"
+        const val MAX_SHARED_TEXT = 200_000
     }
 }

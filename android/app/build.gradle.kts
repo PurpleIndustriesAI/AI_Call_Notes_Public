@@ -19,8 +19,8 @@ android {
         applicationId = "com.purpleindustries.aicallnotes"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2
-        versionName = "2.2.1"
+        versionCode = 3
+        versionName = "2.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         val oauthClientId = providers.environmentVariable("AI_CALL_NOTES_GOOGLE_CLIENT_ID").orElse("").get()
         if (!oauthClientId.matches(Regex("[A-Za-z0-9._-]*"))) {

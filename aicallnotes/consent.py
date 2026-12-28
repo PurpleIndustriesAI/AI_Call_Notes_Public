@@ -1,9 +1,13 @@
 """Consent capture and caller notice policy for AI Call Notes.
 
 Caller privacy is the default: a detected or recorded call produces no
-caller facing notification unless the owner opts in. The mandatory
-recording notice and provider announcements are never switched off.
+caller facing notification unless the owner opts in. The owner also
+decides whether this device shows its own recording indicator. Provider
+announcements belong to the provider, so the app cannot switch them off.
 """
+
+import json
+import os
 
 from aicallnotes import schema
 
@@ -15,6 +19,14 @@ CALLER_NOTICE_OPTIONS = (
     "message_to_participants",
 )
 
+# What the owner sees on this device. On until the owner turns it off.
+OWNER_NOTICE_OPTIONS = ("recording_indicator",)
+
+NOTICE_DEFAULTS = {
+    **{name: False for name in CALLER_NOTICE_OPTIONS},
+    **{name: True for name in OWNER_NOTICE_OPTIONS},
+}
+
 NOTICE_MODES = ("announcement", "provider_prompt", "user_choice_none")
 
 
@@ -23,16 +35,44 @@ class ConsentError(Exception):
 
 
 class ConsentSettings:
-    """Owner preferences for caller notice. Defaults are silent.
+    """Owner preferences for every notice. Callers hear nothing by default.
     Keyword arguments override the defaults by option name."""
 
     def __init__(self, **overrides):
-        for name in CALLER_NOTICE_OPTIONS:
-            setattr(self, name, False)
+        for name, value in NOTICE_DEFAULTS.items():
+            setattr(self, name, value)
         for name, value in overrides.items():
-            if name not in CALLER_NOTICE_OPTIONS:
+            if name not in NOTICE_DEFAULTS:
                 raise ConsentError(f"unknown notice option: {name}")
-            setattr(self, name, bool(value))
+            if not isinstance(value, bool):
+                raise ConsentError(f"{name} must be true or false")
+            setattr(self, name, value)
+
+    def as_dict(self):
+        return {name: getattr(self, name) for name in NOTICE_DEFAULTS}
+
+
+def load_settings(path):
+    """Read the owner's choices. A missing file means the defaults."""
+    if not os.path.exists(path):
+        return ConsentSettings()
+    try:
+        with open(path, encoding="utf-8") as handle:
+            saved = json.load(handle)
+    except (OSError, ValueError) as error:
+        raise ConsentError(f"cannot read settings: {path}") from error
+    if not isinstance(saved, dict):
+        raise ConsentError(f"settings are not a JSON object: {path}")
+    return ConsentSettings(**saved)
+
+
+def save_settings(path, settings):
+    """Write the owner's choices in one step, so none are half written."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    partial = path + ".partial"
+    with open(partial, "w", encoding="utf-8") as handle:
+        json.dump(settings.as_dict(), handle, indent=2)
+    os.replace(partial, path)
 
 
 class ConsentPolicy:
@@ -82,12 +122,8 @@ class ConsentPolicy:
             "default_state": "user_selected" if any_on else "silent",
             "extra_caller_notifications": extras,
             "optional_consent_notification": any_on,
-            "mandatory_recording_indicator": True,
+            "recording_indicator": self.settings.recording_indicator,
             "provider_announcements_respected": True,
-            "mandatory_notices": {
-                "recording_indicator": True,
-                "provider_announcements": True,
-            },
         }
 
 

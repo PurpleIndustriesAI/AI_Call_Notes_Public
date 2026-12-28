@@ -7,11 +7,13 @@ import com.purpleindustries.aicallnotes.core.ArchiveEnvelope
 import com.purpleindustries.aicallnotes.core.CallPolicy
 import com.purpleindustries.aicallnotes.core.CallRecord
 import com.purpleindustries.aicallnotes.core.Consent
+import com.purpleindustries.aicallnotes.core.ConsentBasis
 import com.purpleindustries.aicallnotes.core.IntegrityState
 import com.purpleindustries.aicallnotes.core.NativeMetadata
 import com.purpleindustries.aicallnotes.core.Quality
 import com.purpleindustries.aicallnotes.core.RecordingChunk
 import com.purpleindustries.aicallnotes.core.RecordingSession
+import com.purpleindustries.aicallnotes.core.TranscriptProgress
 import com.purpleindustries.aicallnotes.core.TranscriptSegment
 import com.purpleindustries.aicallnotes.media.WavFile
 import com.purpleindustries.aicallnotes.media.WavStreamInspector
@@ -41,6 +43,7 @@ class ArchiveStore(context: Context) {
     private val audioDirectory = File(root, "audio")
     private val metadataDirectory = File(root, "metadata")
     private val sessionsDirectory = File(root, "sessions")
+    private val progressDirectory = File(root, "progress")
     private val vault = ObjectVault(SecretVault())
     private val json = Json {
         encodeDefaults = true
@@ -202,9 +205,31 @@ class ArchiveStore(context: Context) {
         _revision.value++
     }
 
+    /** Changes the newest version, so nothing is lost that was saved in the meantime. */
+    @Synchronized
+    fun update(id: String, change: (ArchiveEnvelope) -> ArchiveEnvelope): ArchiveEnvelope {
+        save(change(requireNotNull(get(id)) { "Recording is no longer available" }))
+        return requireNotNull(get(id))
+    }
+
+    /** The finished part of a transcript, encrypted like everything else. */
+    fun saveProgress(id: String, progress: TranscriptProgress) {
+        require(progressDirectory.isDirectory || progressDirectory.mkdirs()) { "Unable to save the transcript" }
+        vault.encryptBytes(json.encodeToString(TranscriptProgress.serializer(), progress).toByteArray(), progressFile(id), progressAad(id))
+    }
+
+    fun loadProgress(id: String): TranscriptProgress? = progressFile(id).takeIf(File::isFile)?.let { file ->
+        runCatching { json.decodeFromString(TranscriptProgress.serializer(), vault.decryptBytes(file, progressAad(id)).decodeToString()) }.getOrNull()
+    }
+
+    fun clearProgress(id: String) {
+        progressFile(id).delete()
+    }
+
     @Synchronized
     fun delete(id: String) {
         validateId(id)
+        clearProgress(id)
         audioFile(id).delete()
         metadataFile(id).delete()
         sessionDirectory(id).deleteRecursively()
@@ -309,8 +334,8 @@ class ArchiveStore(context: Context) {
     }
 
     @Synchronized
-    fun startSession(): RecordingSession {
-        val session = RecordingSession(newId(), now())
+    fun startSession(basis: ConsentBasis): RecordingSession {
+        val session = RecordingSession(newId(), now(), consentBasis = basis.stored)
         saveSession(session)
         return session
     }
@@ -344,7 +369,7 @@ class ArchiveStore(context: Context) {
                     title = "Empty microphone session",
                     detectionState = "ended",
                     captureState = "failed",
-                    consent = Consent("granted", "manual_confirmation"),
+                    consent = Consent("granted", session.consentBasis),
                     quality = Quality(IntegrityState.FAILED.name, coverage = "unknown_coverage", warnings = listOf("no_audio_samples")),
                     createdAt = session.createdAt,
                     updatedAt = timestamp,
@@ -374,7 +399,7 @@ class ArchiveStore(context: Context) {
                 title = if (interrupted) "Recovered microphone session" else "Microphone session",
                 detectionState = "ended",
                 captureState = if (interrupted) "recorded" else "recorded",
-                consent = Consent("granted", "manual_confirmation"),
+                consent = Consent("granted", session.consentBasis),
                 quality = Quality(
                     state = IntegrityState.VERIFYING.name,
                     sha256 = receipt.sha256,
@@ -486,6 +511,8 @@ class ArchiveStore(context: Context) {
     private fun sessionDirectory(id: String) = File(sessionsDirectory, id)
     private fun audioAad(id: String) = "ai-call-notes/audio/$id"
     private fun metadataAad(id: String) = "ai-call-notes/metadata/$id"
+    private fun progressFile(id: String): File { validateId(id); return File(progressDirectory, "$id.acn") }
+    private fun progressAad(id: String) = "ai-call-notes/progress/$id"
     private fun sessionAad(id: String) = "ai-call-notes/session/$id"
     private fun chunkAad(id: String, index: Int) = "ai-call-notes/session/$id/chunk/$index"
     private fun chunkName(index: Int, samples: Int) = "%06d-%08d.acn".format(index, samples)

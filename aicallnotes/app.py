@@ -3,7 +3,7 @@
 build_app assembles the store, policy and queue. import_call takes an
 audio file, validates it, and produces a record. process_queue drains
 the transcription queue. main is the command line entry point:
-report, import, queue and process commands.
+report, import, queue, process and settings commands.
 """
 
 import argparse
@@ -11,16 +11,19 @@ import json
 import os
 
 from aicallnotes.archive import ArchiveStore
-from aicallnotes.consent import ConsentPolicy
+from aicallnotes.consent import (NOTICE_DEFAULTS, ConsentError,
+                                 ConsentPolicy, ConsentSettings,
+                                 load_settings, save_settings)
 from aicallnotes.enrichment import PipelineQueue
-from aicallnotes.quality import finalize_quality
-from aicallnotes.schema import new_call_record
+from aicallnotes.quality import finalize_quality, sha256_of_file
+from aicallnotes.schema import (CONSENT_STATUS, DIRECTIONS,
+                                new_call_record)
 from aicallnotes.sources import source_matrix
 from aicallnotes.sync import local_only_policy
 from aicallnotes.transcription import DurableTranscriptionQueue
 
 APP_NAME = "AI Call Notes"
-VERSION = "2.1.0"
+VERSION = "2.3.0"
 
 
 class AppError(Exception):
@@ -30,13 +33,15 @@ class AppError(Exception):
 def build_app(root, models_folder=None):
     """Assemble the app around a data folder on the owner's drive."""
     store = ArchiveStore(os.path.join(root, "archive"))
-    policy = ConsentPolicy()
+    settings_path = os.path.join(root, "settings.json")
+    policy = ConsentPolicy(load_settings(settings_path))
     queue = DurableTranscriptionQueue(os.path.join(root, "queue.json"))
     pipeline = PipelineQueue({"queue": []})
     return {
         "root": root,
         "store": store,
         "policy": policy,
+        "settings_path": settings_path,
         "queue": queue,
         "pipeline": pipeline,
         "sync": local_only_policy(),
@@ -61,7 +66,7 @@ def import_call(app, audio_path, source="phone", direction=None,
     byte_count = os.path.getsize(audio_path)
     record["quality"] = finalize_quality(
         {"state": "VERIFYING", "warnings": []},
-        sha256="imported", byte_count=byte_count)
+        sha256=sha256_of_file(audio_path), byte_count=byte_count)
     record["capture_state"] = "imported"
     app["store"].save_json(call_id, f"{call_id}.json", record)
     app["queue"].enqueue({"call_id": call_id, "audio": audio_path})
@@ -94,8 +99,7 @@ def build_report(app):
             "default_state": plan["default_state"],
             "optional_consent_notification":
                 plan["optional_consent_notification"],
-            "mandatory_recording_indicator":
-                plan["mandatory_recording_indicator"],
+            "recording_indicator": plan["recording_indicator"],
             "provider_announcements_respected":
                 plan["provider_announcements_respected"],
         },
@@ -103,34 +107,71 @@ def build_report(app):
     }
 
 
+def change_settings(app, choices):
+    """Apply NAME=on or NAME=off choices, save them and return them all."""
+    values = app["policy"].settings.as_dict()
+    for choice in choices:
+        name, _, state = choice.partition("=")
+        if name not in NOTICE_DEFAULTS or state not in ("on", "off"):
+            raise ConsentError(
+                f"use NAME=on or NAME=off with one of "
+                f"{', '.join(NOTICE_DEFAULTS)}, not: {choice}")
+        values = {**values, name: state == "on"}
+    settings = ConsentSettings(**values)
+    if choices:
+        save_settings(app["settings_path"], settings)
+    app["policy"].settings = settings
+    return settings.as_dict()
+
+
 def main(argv=None):
     """Command line entry. Commands: report (JSON state), import
     (add an audio file), queue (pending jobs), process (drain the
-    queue)."""
+    queue), settings (show or change your notices)."""
     parser = argparse.ArgumentParser(
         prog="ai_call_notes",
         description="AI Call Notes: local first call intelligence.")
     parser.add_argument("command", choices=["report", "import", "queue",
-                                            "process"],
+                                            "process", "settings"],
                         help="report prints state; import adds an audio "
                              "file; queue lists pending jobs; process "
-                             "drains the queue")
+                             "drains the queue; settings shows or "
+                             "changes your notices")
+    parser.add_argument("file", nargs="?", default=None,
+                        help="audio file path for import")
     parser.add_argument("--root", default=None,
                         help="data folder for your local archive")
     parser.add_argument("--models", default=None,
                         help="models folder (default: root\\models)")
     parser.add_argument("--audio", default=None,
-                        help="audio file path for import")
+                        help="audio file path for import, same as FILE")
+    parser.add_argument("--set", action="append", default=[],
+                        metavar="NAME=on|off", dest="choices",
+                        help="change a notice with the settings command: "
+                             + ", ".join(NOTICE_DEFAULTS))
+    parser.add_argument("--title", default=None,
+                        help="title of the imported call")
+    parser.add_argument("--direction", choices=DIRECTIONS, default=None,
+                        help="direction of the imported call")
+    parser.add_argument("--consent", choices=CONSENT_STATUS, default=None,
+                        help="consent that you documented for the import")
     parser.add_argument("--source", default="phone",
                         help="source system name for import")
     args = parser.parse_args(argv)
     root = args.root or os.path.join(os.path.dirname(
         os.path.dirname(os.path.abspath(__file__))), "data")
-    app = build_app(root, args.models)
+    try:
+        app = build_app(root, args.models)
+        if args.command == "settings":
+            print(json.dumps(change_settings(app, args.choices), indent=2))
+    except ConsentError as error:
+        parser.error(str(error))
     if args.command == "report":
         print(json.dumps(build_report(app), indent=2))
     elif args.command == "import":
-        result = import_call(app, args.audio or "", source=args.source)
+        result = import_call(app, args.file or args.audio or "",
+                             source=args.source, direction=args.direction,
+                             title=args.title, consent_choice=args.consent)
         print(json.dumps(result, indent=2))
     elif args.command == "queue":
         print(json.dumps(app["queue"].items, indent=2))

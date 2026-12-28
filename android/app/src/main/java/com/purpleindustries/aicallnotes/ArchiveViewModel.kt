@@ -8,13 +8,16 @@ import androidx.lifecycle.viewModelScope
 import com.purpleindustries.aicallnotes.contacts.ContactPicker
 import com.purpleindustries.aicallnotes.core.ArchiveEnvelope
 import com.purpleindustries.aicallnotes.core.CallPolicy
+import com.purpleindustries.aicallnotes.core.ConsentBasis
 import com.purpleindustries.aicallnotes.core.RecordingConsentGate
+import com.purpleindustries.aicallnotes.core.RecordingNotice
 import com.purpleindustries.aicallnotes.drive.DriveSyncWorker
 import com.purpleindustries.aicallnotes.media.AudioPlayer
+import com.purpleindustries.aicallnotes.processing.AutomaticNotes
+import com.purpleindustries.aicallnotes.processing.SpeechSetup
 import com.purpleindustries.aicallnotes.recording.RecordingService
 import com.purpleindustries.aicallnotes.storage.ArchiveStore
 import com.purpleindustries.aicallnotes.transcription.ModelManager
-import com.purpleindustries.aicallnotes.transcription.TranscriptionCoordinator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,17 +45,27 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         val language: String = "en",
         val retentionDays: Int = 0,
         val notifications: Boolean = true,
+        val detailedRecordingNotice: Boolean = RecordingNotice.DEFAULT_DETAILED,
         val phoneDetection: Boolean = false,
         val phoneDetectionError: String? = null,
+        val speechSetup: SpeechSetup.State = SpeechSetup.State(),
+        val automaticTranscript: Boolean = AutomaticNotes.DEFAULT,
+        val automaticWork: String? = null,
+        val chatGptConnected: Boolean = false,
+        val chatGptEmail: String? = null,
+        val chatGptConnecting: Boolean = false,
+        val chatGptWelcome: Boolean = false,
+        val automaticChatGpt: Boolean = AutomaticNotes.DEFAULT,
         val driveConfigured: Boolean = false,
         val driveConnected: Boolean = false,
     )
 
     private val recordingConsentGate = RecordingConsentGate()
+    private var confirmedBasis = ConsentBasis.DEFAULT
     private val app = application as CallNotesApplication
     private val archive = app.archive
-    private val models = ModelManager(application)
-    private val transcription = TranscriptionCoordinator(archive, models)
+    private val models = app.models
+    private val transcription = app.transcription
     private val player = AudioPlayer(archive)
     private val preferences = application.getSharedPreferences("settings", Application.MODE_PRIVATE)
     private val _state = MutableStateFlow(
@@ -60,8 +73,11 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
             language = preferences.getString("language", "en") ?: "en",
             retentionDays = preferences.getInt("retentionDays", 0),
             notifications = preferences.getBoolean("notifications", true),
+            detailedRecordingNotice = preferences.getBoolean(RecordingNotice.PREFERENCE, RecordingNotice.DEFAULT_DETAILED),
             phoneDetection = preferences.getBoolean(com.purpleindustries.aicallnotes.detection.PhoneCallDetectionReceiver.PHONE_DETECTION_ENABLED, false),
             phoneDetectionError = preferences.getString(com.purpleindustries.aicallnotes.detection.PhoneCallDetectionReceiver.PHONE_DETECTION_ERROR, null),
+            automaticTranscript = preferences.getBoolean(AutomaticNotes.TRANSCRIBE, AutomaticNotes.DEFAULT),
+            automaticChatGpt = preferences.getBoolean(AutomaticNotes.CHATGPT, AutomaticNotes.DEFAULT),
             driveConfigured = app.driveAuth.configured,
             driveConnected = app.driveAuth.isConnected(),
         ),
@@ -81,6 +97,15 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             player.state.collect { value -> _state.update { it.copy(playback = value) } }
         }
+        viewModelScope.launch { AutomaticNotes.progress.collect { value -> _state.update { it.copy(automaticWork = value) } } }
+        viewModelScope.launch {
+            SpeechSetup.state.collect { value ->
+                val finished = _state.value.speechSetup.running && !value.running
+                _state.update { it.copy(speechSetup = value) }
+                if (finished) refreshModel()
+            }
+        }
+        viewModelScope.launch(Dispatchers.IO) { refreshChatGpt() }
         viewModelScope.launch(Dispatchers.IO) {
             val modelStatus = runCatching { models.status() }.getOrElse {
                 ModelManager.Status(false, "The imported model could not be verified")
@@ -102,8 +127,9 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         recordingConsentGate.clear()
         _state.update { it.copy(showConsent = false) }
     }
-    fun consentApproved(): Boolean {
+    fun consentApproved(basis: ConsentBasis): Boolean {
         val approved = recordingConsentGate.confirm()
+        if (approved) confirmedBasis = basis
         _state.update { it.copy(showConsent = false) }
         return approved
     }
@@ -126,11 +152,13 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
 
     fun importAudio(uri: Uri, source: String) = operation("Importing encrypted recording") {
         val result = archive.importAudio(uri, source)
+        AutomaticNotes.afterSaved(app, result)
         _state.update { it.copy(selectedId = result.record.id, notice = "Recording imported; integrity verification and consent remain separately reported") }
     }
 
     fun importText(text: String) = operation("Importing transcript") {
         val result = archive.importTranscript(text)
+        AutomaticNotes.afterSaved(app, result)
         _state.update { it.copy(selectedId = result.record.id, notice = "Transcript imported locally") }
     }
 
@@ -147,7 +175,7 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         _state.update { it.copy(showConsent = false) }
         runCatching {
             val context = getApplication<Application>()
-            context.startForegroundService(RecordingService.startIntent(context))
+            context.startForegroundService(RecordingService.startIntent(context, confirmedBasis))
         }.onFailure { _state.update { it.copy(error = "Android could not start the visible recording service") } }
     }
 
@@ -158,6 +186,7 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
 
     fun transcribe(id: String) = operation("Transcribing locally in 30-second windows") {
         val result = transcription.transcribe(id, _state.value.language)
+        if (result.state == "transcribed") AutomaticNotes.askChatGpt(app, result.envelope)
         val message = if (result.state == "no_speech_detected") {
             "No speech text was returned across ${result.windows} decoded windows"
         } else {
@@ -218,6 +247,15 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
     fun setNotifications(enabled: Boolean) {
         preferences.edit().putBoolean("notifications", enabled).apply()
         _state.update { it.copy(notifications = enabled) }
+    }
+
+    fun setDetailedRecordingNotice(enabled: Boolean) {
+        preferences.edit().putBoolean(RecordingNotice.PREFERENCE, enabled).apply()
+        _state.update { it.copy(detailedRecordingNotice = enabled) }
+    }
+
+    fun notificationSettingsUnavailable() {
+        _state.update { it.copy(error = "Android could not open its notification settings. Open them from the phone's own Settings app.") }
     }
 
     fun setPhoneDetection(enabled: Boolean) = operation("Updating phone-call detection") {
@@ -343,6 +381,72 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
         _state.update { it.copy(notice = "Consent confirmation saved as a manual user assertion") }
     }
 
+    fun getSpeech() = SpeechSetup.start(app)
+
+    private suspend fun refreshModel() {
+        val status = withContext(Dispatchers.IO) { models.status() }
+        _state.update { it.copy(modelStatus = status, notice = if (status.ready) status.message else it.notice) }
+    }
+
+    fun setAutomaticTranscript(enabled: Boolean) {
+        preferences.edit().putBoolean(AutomaticNotes.TRANSCRIBE, enabled).apply()
+        _state.update { it.copy(automaticTranscript = enabled) }
+    }
+
+    fun setAutomaticChatGpt(enabled: Boolean) {
+        preferences.edit().putBoolean(AutomaticNotes.CHATGPT, enabled).apply()
+        _state.update { it.copy(automaticChatGpt = enabled) }
+    }
+
+    private fun refreshChatGpt() {
+        val account = app.chatGpt.account()
+        _state.update { it.copy(chatGptConnected = account != null, chatGptEmail = account?.email) }
+    }
+
+    /** The sign in can take minutes, so the rest of the app stays usable. */
+    fun connectChatGpt(openBrowser: (String) -> Unit, returnToApp: () -> Unit) {
+        if (_state.value.chatGptConnecting) return
+        _state.update { it.copy(chatGptConnecting = true, error = null, notice = null) }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { app.chatGpt.connect(openBrowser) } }
+            withContext(Dispatchers.IO) { refreshChatGpt() }
+            val first = result.isSuccess && !preferences.getBoolean(CHATGPT_WELCOMED, false)
+            if (first) preferences.edit().putBoolean(CHATGPT_WELCOMED, true).apply()
+            _state.update {
+                it.copy(
+                    chatGptConnecting = false,
+                    chatGptWelcome = first,
+                    notice = if (result.isSuccess) "ChatGPT is connected" else null,
+                    error = result.exceptionOrNull()?.let { error -> error.message?.take(300) ?: "ChatGPT could not be connected" },
+                )
+            }
+            if (result.isSuccess) returnToApp()
+        }
+    }
+
+    fun cancelChatGpt() = app.chatGpt.cancel()
+    fun chatGptWelcomeSeen() = _state.update { it.copy(chatGptWelcome = false) }
+
+    fun disconnectChatGpt() = operation("Disconnecting ChatGPT") {
+        val confirmed = app.chatGpt.disconnect()
+        refreshChatGpt()
+        _state.update {
+            it.copy(notice = if (confirmed) "ChatGPT is disconnected" else "ChatGPT is removed from this phone. OpenAI did not confirm it, so also remove AI Call Notes in the ChatGPT settings")
+        }
+    }
+
+    fun writeNotes(id: String) = operation("ChatGPT is writing the notes") {
+        try {
+            val notes = app.chatGptNotes.write(AutomaticNotes.transcriptText(requireNotNull(archive.get(id))))
+            archive.update(id) { AutomaticNotes.withNotes(it, notes) }
+            _state.update { it.copy(notice = "The notes are ready") }
+        } finally {
+            refreshChatGpt()
+        }
+    }
+
+    fun shareUnavailable(message: String) = _state.update { it.copy(error = message) }
+
     private fun operation(label: String, block: suspend () -> Unit) {
         if (_state.value.busy) {
             _state.update { it.copy(error = "Another archive operation is still running") }
@@ -371,7 +475,12 @@ class ArchiveViewModel(application: Application) : AndroidViewModel(application)
     }
 
     override fun onCleared() {
+        app.chatGpt.cancel()
         player.close()
         super.onCleared()
+    }
+
+    private companion object {
+        const val CHATGPT_WELCOMED = "chatGptWelcomed"
     }
 }

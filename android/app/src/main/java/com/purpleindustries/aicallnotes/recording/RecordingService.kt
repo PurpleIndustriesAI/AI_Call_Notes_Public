@@ -21,6 +21,10 @@ import com.purpleindustries.aicallnotes.MainActivity
 import com.purpleindustries.aicallnotes.R
 import com.purpleindustries.aicallnotes.core.CallPolicy
 import com.purpleindustries.aicallnotes.core.Consent
+import com.purpleindustries.aicallnotes.core.ConsentBasis
+import com.purpleindustries.aicallnotes.core.RecordingNotice
+import com.purpleindustries.aicallnotes.processing.AutomaticNotes
+import com.purpleindustries.aicallnotes.processing.ResultNotice
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -79,10 +83,10 @@ class RecordingService : Service() {
             refuse("Android did not allow the foreground microphone service")
             return
         }
-        val consentGranted = intent.getStringExtra(EXTRA_CONSENT) == CONSENT_TOKEN
+        val basis = ConsentBasis.of(intent.getStringExtra(EXTRA_CONSENT))
         val emergency = intent.getBooleanExtra(EXTRA_EMERGENCY, false)
         val audioManager = getSystemService(AudioManager::class.java)
-        if (!CallPolicy.canStartOwnRecording(Consent(if (consentGranted) "granted" else "unknown"), "app_owned", emergency) ||
+        if (basis == null || !CallPolicy.canStartOwnRecording(Consent("granted", basis.stored), "app_owned", emergency) ||
             audioManager.mode != AudioManager.MODE_NORMAL ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -91,7 +95,7 @@ class RecordingService : Service() {
         }
         val archive = (application as CallNotesApplication).archive
         val session = try {
-            archive.startSession()
+            archive.startSession(basis)
         } catch (_: Exception) {
             refuse("Recording could not create its protected recovery journal")
             return
@@ -153,7 +157,8 @@ class RecordingService : Service() {
         val buffer = ByteArray(bufferBytes)
         val chunk = ByteArrayOutputStream(MAX_CHUNK_BYTES)
         var totalSamples = 0L
-        var lastNotificationSecond = -1L
+        var lastStatusSecond = -1L
+        var shownNotice: RecordingNotice? = null
         val started = SystemClock.elapsedRealtime()
         try {
             audio.startRecording()
@@ -165,11 +170,17 @@ class RecordingService : Service() {
                     totalSamples += read / 2
                 }
                 val elapsed = (SystemClock.elapsedRealtime() - started) / 1000
-                if (elapsed != lastNotificationSecond) {
-                    lastNotificationSecond = elapsed
+                if (elapsed != lastStatusSecond) {
+                    lastStatusSecond = elapsed
                     status.value = RecordingStatus(true, id, elapsed, "Recording this phone's microphone")
-                    getSystemService(android.app.NotificationManager::class.java)
-                        .notify(NOTIFICATION_ID, notification("Recording · ${formatDuration(elapsed)}", openIntent, stopIntent))
+                    // Read each second, so a change in Settings also applies to a running recording.
+                    val notice = chosenNotice()
+                    if (notice.showsTimer || notice != shownNotice) {
+                        val text = if (notice.showsTimer) "Recording · ${formatDuration(elapsed)}" else "Recording"
+                        getSystemService(android.app.NotificationManager::class.java)
+                            .notify(NOTIFICATION_ID, notification(text, openIntent, stopIntent, notice))
+                        shownNotice = notice
+                    }
                 }
                 if (getSystemService(AudioManager::class.java).mode != AudioManager.MODE_NORMAL ||
                     filesDir.usableSpace < MIN_FREE_BYTES || totalSamples >= MAX_SAMPLES
@@ -202,10 +213,11 @@ class RecordingService : Service() {
                     elapsedSeconds = result.native.durationMs?.div(1000) ?: 0,
                     message = if (interrupted) "Partial recording recovered" else "Recording verified and saved",
                 )
+                AutomaticNotes.afterSaved(this, result)
             } catch (_: Exception) {
                 status.value = RecordingStatus(false, id, message = "Recording needs recovery; its encrypted session journal was retained")
             }
-            notifyResult(status.value.message)
+            ResultNotice.show(this, status.value.message)
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
@@ -224,7 +236,7 @@ class RecordingService : Service() {
 
     private fun refuse(message: String) {
         status.value = RecordingStatus(message = message)
-        notifyResult(message)
+        ResultNotice.show(this, message)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -234,47 +246,32 @@ class RecordingService : Service() {
         running.set(false)
         runCatching { (application as CallNotesApplication).archive.finalizeSession(id, interrupted = true) }
         status.value = RecordingStatus(false, id, message = message)
-        notifyResult(message)
+        ResultNotice.show(this, message)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
-    private fun notification(text: String, open: PendingIntent, stop: PendingIntent): Notification =
-        NotificationCompat.Builder(this, CHANNEL_ID)
+    private fun chosenNotice(): RecordingNotice = RecordingNotice.of(
+        getSharedPreferences("settings", MODE_PRIVATE).getBoolean(RecordingNotice.PREFERENCE, RecordingNotice.DEFAULT_DETAILED),
+    )
+
+    private fun notification(
+        text: String,
+        open: PendingIntent,
+        stop: PendingIntent,
+        notice: RecordingNotice = chosenNotice(),
+    ): Notification =
+        NotificationCompat.Builder(this, notice.channelId)
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle("AI Call Notes")
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setSilent(notice == RecordingNotice.QUIET)
+            .setVisibility(if (notice.showsOnLockScreen) NotificationCompat.VISIBILITY_PRIVATE else NotificationCompat.VISIBILITY_SECRET)
             .addAction(0, "Stop", stop)
             .build()
-
-    private fun notifyResult(text: String) {
-        if (!getSharedPreferences("settings", MODE_PRIVATE).getBoolean("notifications", true)) return
-        if (android.os.Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        ) return
-        val open = PendingIntent.getActivity(
-            this,
-            3,
-            Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val result = NotificationCompat.Builder(this, CallNotesApplication.RESULTS_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher)
-            .setContentTitle("AI Call Notes")
-            .setContentText(text)
-            .setContentIntent(open)
-            .setAutoCancel(true)
-            .setCategory(NotificationCompat.CATEGORY_STATUS)
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .build()
-        getSystemService(android.app.NotificationManager::class.java).notify(RESULT_NOTIFICATION_ID, result)
-    }
 
     override fun onDestroy() {
         if (running.get()) {
@@ -290,14 +287,11 @@ class RecordingService : Service() {
     }
 
     companion object {
-        const val CHANNEL_ID = "own-recording"
         const val ACTION_START = "com.purpleindustries.aicallnotes.action.START_OWN_RECORDING"
         const val ACTION_STOP = "com.purpleindustries.aicallnotes.action.STOP_OWN_RECORDING"
         const val EXTRA_CONSENT = "consent"
         const val EXTRA_EMERGENCY = "emergency"
-        const val CONSENT_TOKEN = "all_participants_informed_and_consent_confirmed"
         private const val NOTIFICATION_ID = 41
-        private const val RESULT_NOTIFICATION_ID = 42
         private const val SAMPLE_RATE = 16_000
         private const val MAX_CHUNK_BYTES = SAMPLE_RATE * 2 * 5
         private const val MAX_SAMPLES = SAMPLE_RATE.toLong() * 60 * 120
@@ -305,9 +299,9 @@ class RecordingService : Service() {
         val status = MutableStateFlow(RecordingStatus())
         val statusFlow = status.asStateFlow()
 
-        fun startIntent(context: Context): Intent = Intent(context, RecordingService::class.java)
+        fun startIntent(context: Context, basis: ConsentBasis): Intent = Intent(context, RecordingService::class.java)
             .setAction(ACTION_START)
-            .putExtra(EXTRA_CONSENT, CONSENT_TOKEN)
+            .putExtra(EXTRA_CONSENT, basis.stored)
 
         private fun formatDuration(seconds: Long): String = "%02d:%02d".format(seconds / 60, seconds % 60)
     }

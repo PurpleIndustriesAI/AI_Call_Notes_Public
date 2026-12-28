@@ -49,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -61,17 +62,21 @@ import com.purpleindustries.aicallnotes.ArchiveViewModel
 import com.purpleindustries.aicallnotes.R
 import com.purpleindustries.aicallnotes.core.ArchiveEnvelope
 import com.purpleindustries.aicallnotes.core.CallPolicy
-import com.purpleindustries.aicallnotes.transcription.ModelManager
+import com.purpleindustries.aicallnotes.core.ConsentBasis
+
+private const val SETTINGS_TAB = 2
+private const val WIDE_SCREEN_DP = 840
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CallNotesApp(
     viewModel: ArchiveViewModel,
     onImport: () -> Unit,
-    onModelImport: (ModelManager.ModelFile) -> Unit,
+    ai: AiActions,
     onExport: (String, String) -> Unit,
     onContact: () -> Unit,
     onNotificationsPermission: () -> Unit,
+    onAndroidNotificationSettings: () -> Unit,
     onMicrophonePermission: () -> Unit,
     onPhoneStatePermission: () -> Unit,
     onDriveConnect: () -> Unit,
@@ -90,10 +95,11 @@ fun CallNotesApp(
     BackHandler(enabled = selected != null && tab == 0) { viewModel.select(null) }
 
     if (state.showConsent) {
-        ConsentDialog(onCancel = viewModel::cancelConsent, onConfirm = {
-            if (viewModel.consentApproved()) onMicrophonePermission()
+        ConsentDialog(onCancel = viewModel::cancelConsent, onConfirm = { basis ->
+            if (viewModel.consentApproved(basis)) onMicrophonePermission()
         })
     }
+    if (state.chatGptWelcome) ChatGptWelcome(onManageUsage = { viewModel.chatGptWelcomeSeen(); ai.manageUsage() }, onDismiss = viewModel::chatGptWelcomeSeen)
     if (showImportSource) {
         ImportSourceDialog(
             onDismiss = { showImportSource = false },
@@ -154,11 +160,17 @@ fun CallNotesApp(
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text(state.busyLabel, Modifier.padding(horizontal = 20.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium)
             }
+            state.automaticWork?.let {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text(it, Modifier.padding(horizontal = 20.dp, vertical = 6.dp), style = MaterialTheme.typography.labelMedium)
+            }
             state.error?.let { MessageBanner(it, true, viewModel::dismissMessages) }
             state.notice?.let { MessageBanner(it, false, viewModel::dismissMessages) }
             when (tab) {
                 0 -> LibraryScreen(
                     state = state,
+                    ai = ai,
+                    onSettings = { tab = SETTINGS_TAB },
                     onSearch = viewModel::query,
                     onSelect = viewModel::select,
                     onRecord = viewModel::requestConsent,
@@ -187,7 +199,7 @@ fun CallNotesApp(
                 1 -> SourcesScreen()
                 else -> SettingsScreen(
                     state = state,
-                    onModelImport = onModelImport,
+                    ai = ai,
                     onLanguage = viewModel::setLanguage,
                     onRetention = viewModel::setRetention,
                     onApplyRetention = viewModel::applyRetention,
@@ -195,6 +207,11 @@ fun CallNotesApp(
                         viewModel.setNotifications(enabled)
                         if (enabled) onNotificationsPermission()
                     },
+                    onDetailedRecordingNotice = { enabled ->
+                        viewModel.setDetailedRecordingNotice(enabled)
+                        if (enabled) onNotificationsPermission()
+                    },
+                    onAndroidNotificationSettings = onAndroidNotificationSettings,
                     onPhoneDetection = { enabled ->
                         if (enabled) onPhoneStatePermission() else viewModel.setPhoneDetection(false)
                     },
@@ -213,6 +230,8 @@ fun CallNotesApp(
 @Composable
 private fun LibraryScreen(
     state: ArchiveViewModel.UiState,
+    ai: AiActions,
+    onSettings: () -> Unit,
     onSearch: (String) -> Unit,
     onSelect: (String?) -> Unit,
     onRecord: () -> Unit,
@@ -235,27 +254,34 @@ private fun LibraryScreen(
 ) {
     val selected = state.items.firstOrNull { it.record.id == state.selectedId }
     Column(Modifier.fillMaxSize()) {
-        RecordingBanner(state, onRecord, onStop, onImport)
-        OutlinedTextField(
-            value = state.query,
-            onValueChange = onSearch,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-            label = { Text("Search titles, contacts, tags, notes and transcripts") },
-            singleLine = true,
-        )
+        // On a phone an open record gets the whole screen. A running recording always stays visible.
+        val onlyRecord = selected != null && LocalConfiguration.current.screenWidthDp < WIDE_SCREEN_DP
+        if (!onlyRecord || state.recording.active) RecordingBanner(state, onRecord, onStop, onImport)
+        if (onlyRecord) {
+            TextButton(onClick = { onSelect(null) }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("Back to all recordings") }
+        } else {
+            SetupCard(state, ai)
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = onSearch,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                label = { Text("Search titles, contacts, tags, notes and transcripts") },
+                singleLine = true,
+            )
+        }
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            if (maxWidth >= 840.dp) {
+            if (maxWidth >= WIDE_SCREEN_DP.dp) {
                 Row(Modifier.fillMaxSize()) {
                     CallList(state, onSelect, Modifier.width(360.dp).fillMaxHeight())
                     VerticalDivider()
                     Box(Modifier.weight(1f).fillMaxHeight()) {
-                        DetailPane(selected, state, onPlay, onPause, onResume, onSeek, onTranscribe, onLanguage, onSaveTranscript, onSaveDetails, onContact, onRemoveContact, onRetention, onConsent, onExport, onDelete)
+                        DetailPane(selected, state, ai, onSettings, onPlay, onPause, onResume, onSeek, onTranscribe, onLanguage, onSaveTranscript, onSaveDetails, onContact, onRemoveContact, onRetention, onConsent, onExport, onDelete)
                     }
                 }
             } else if (selected == null) {
                 CallList(state, onSelect, Modifier.fillMaxSize())
             } else {
-                DetailPane(selected, state, onPlay, onPause, onResume, onSeek, onTranscribe, onLanguage, onSaveTranscript, onSaveDetails, onContact, onRemoveContact, onRetention, onConsent, onExport, onDelete)
+                DetailPane(selected, state, ai, onSettings, onPlay, onPause, onResume, onSeek, onTranscribe, onLanguage, onSaveTranscript, onSaveDetails, onContact, onRemoveContact, onRetention, onConsent, onExport, onDelete)
             }
         }
     }
@@ -270,7 +296,7 @@ private fun RecordingBanner(state: ArchiveViewModel.UiState, onRecord: () -> Uni
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(if (state.recording.active) "Recording · ${state.recording.elapsedSeconds}s" else "Record a conversation", fontWeight = FontWeight.SemiBold)
             Text(state.recording.message)
-            Text("Uses this phone's microphone and shows a notification while it records. It cannot record phone, WhatsApp, Discord, Teams or Zoom calls.", style = MaterialTheme.typography.bodySmall)
+            Text("Uses this phone's microphone. You choose the notifications in Settings. It cannot record phone, WhatsApp, Discord, Teams or Zoom calls.", style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.recording.active) Button(onClick = onStop) { Text("Stop recording") }
                 else Button(onClick = onRecord, enabled = !state.busy) { Text("Record with consent") }
@@ -316,6 +342,8 @@ private fun VerticalDivider() {
 private fun DetailPane(
     envelope: ArchiveEnvelope?,
     state: ArchiveViewModel.UiState,
+    ai: AiActions,
+    onSettings: () -> Unit,
     onPlay: (String, Int) -> Unit,
     onPause: () -> Unit,
     onResume: () -> Unit,
@@ -336,7 +364,7 @@ private fun DetailPane(
         return
     }
     val id = envelope.record.id
-    var title by rememberSaveable(id) { mutableStateOf(envelope.record.title.orEmpty()) }
+    var title by rememberSaveable(id, envelope.record.title) { mutableStateOf(envelope.record.title.orEmpty()) }
     var tags by rememberSaveable(id) { mutableStateOf(envelope.record.tags.joinToString(", ")) }
     var notes by rememberSaveable(id) { mutableStateOf(envelope.record.notes.orEmpty()) }
     var transcript by rememberSaveable(id, envelope.native.transcriptRevision) {
@@ -359,6 +387,7 @@ private fun DetailPane(
                 }
             }
         }
+        item { NotesSection(envelope, state, ai, onSettings) }
         item {
             Text("Transcript", style = MaterialTheme.typography.titleMedium)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -369,7 +398,7 @@ private fun DetailPane(
             Button(onClick = { onTranscribe(id) }, enabled = state.modelStatus.ready && envelope.native.audioObject != null && !state.busy) {
                 Text(if (envelope.segments.isEmpty()) "Transcribe locally" else "Re-transcribe locally")
             }
-            if (!state.modelStatus.ready) Text("Speech to text needs three model files. Add them in Settings first.", style = MaterialTheme.typography.bodySmall)
+            if (!state.modelStatus.ready) Text("Get speech to text on the first screen or in Settings.", style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(value = transcript, onValueChange = { transcript = it }, modifier = Modifier.fillMaxWidth(), minLines = 5, label = { Text("Editable transcript") })
             Button(onClick = { onSaveTranscript(id, transcript) }, enabled = !state.busy) { Text("Save transcript revision") }
             envelope.segments.forEach { segment ->
@@ -384,7 +413,7 @@ private fun DetailPane(
             OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth(), label = { Text("Notes") }, minLines = 3)
             Button(onClick = { onSaveDetails(id, title, tags, notes) }) { Text("Save details") }
             Text("Category: ${envelope.native.category}")
-            Text("Consent: ${PlainWords.consent(envelope.record.consent.status)}")
+            Text("Consent: ${PlainWords.consent(envelope.record.consent.status, envelope.record.consent.noticeMode)}")
             if (envelope.record.consent.status != "granted") {
                 OutlinedButton(onClick = onConsent) { Text("Confirm documented consent") }
             }
@@ -438,11 +467,13 @@ private fun SourcesScreen() {
 @Composable
 private fun SettingsScreen(
     state: ArchiveViewModel.UiState,
-    onModelImport: (ModelManager.ModelFile) -> Unit,
+    ai: AiActions,
     onLanguage: (String) -> Unit,
     onRetention: (Int) -> Unit,
     onApplyRetention: () -> Unit,
     onNotifications: (Boolean) -> Unit,
+    onDetailedRecordingNotice: (Boolean) -> Unit,
+    onAndroidNotificationSettings: () -> Unit,
     onPhoneDetection: (Boolean) -> Unit,
     onDriveConnect: () -> Unit,
     onDriveDisconnect: () -> Unit,
@@ -460,14 +491,11 @@ private fun SettingsScreen(
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Privacy and local processing", style = MaterialTheme.typography.headlineSmall)
-        Text("Local-only by default. Android backup is disabled for customer content. Exports require a user-selected destination.")
+        Text("Everything stays on this phone until you connect ChatGPT, use a backup or share something.")
         HorizontalDivider()
-        Text("Speech to text on this phone", style = MaterialTheme.typography.titleMedium)
-        Text(state.modelStatus.message)
-        ModelManager.ModelFile.entries.forEach { role ->
-            OutlinedButton(onClick = { onModelImport(role) }, enabled = !state.busy) { Text("Import ${role.fileName}") }
-        }
-        Text("Model files are checked by SHA-256. Recognition quality and language performance still require device testing.", style = MaterialTheme.typography.bodySmall)
+        SpeechSettings(state, ai)
+        HorizontalDivider()
+        ChatGptSettings(state, ai)
         HorizontalDivider()
         Text("Google Drive encrypted backup", style = MaterialTheme.typography.titleMedium)
         Text(if (state.driveConnected) "Connected with minimum drive.file scope" else "Not connected")
@@ -493,12 +521,21 @@ private fun SettingsScreen(
             FilterChip(selected = state.retentionDays == days, onClick = { onRetention(days) }, label = { Text(label) })
         }
         OutlinedButton(onClick = onApplyRetention) { Text("Apply retention to local records now") }
+        HorizontalDivider()
+        Text("Notifications and indicators", style = MaterialTheme.typography.titleMedium)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Optional result notifications", Modifier.weight(1f))
+            Text("Result notifications", Modifier.weight(1f))
             Switch(checked = state.notifications, onCheckedChange = onNotifications,
-                modifier = Modifier.semantics { contentDescription = "Optional result notifications" })
+                modifier = Modifier.semantics { contentDescription = "Result notifications" })
         }
-        Text("Mandatory recording indicators remain active regardless of this setting.", style = MaterialTheme.typography.bodySmall)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Detailed recording notification", Modifier.weight(1f))
+            Switch(checked = state.detailedRecordingNotice, onCheckedChange = onDetailedRecordingNotice,
+                modifier = Modifier.semantics { contentDescription = "Detailed recording notification" })
+        }
+        Text("On: a timer and a Stop button. Off: a silent notification with a Stop button, without a timer and not on the lock screen.", style = MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick = onAndroidNotificationSettings) { Text("Turn off all notifications in Android") }
+        Text("Recording also works with all notifications off. Android shows its own microphone dot while any app records; no app can remove it.", style = MaterialTheme.typography.bodySmall)
         HorizontalDivider()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Detect cellular calls (not recorded)", Modifier.weight(1f))
@@ -545,31 +582,32 @@ private fun RecoveryDialog(action: String, onDismiss: () -> Unit, onConfirm: (Ch
 }
 
 @Composable
-private fun ConsentDialog(onCancel: () -> Unit, onConfirm: () -> Unit) {
-    var informed by remember { mutableStateOf(false) }
-    var consented by remember { mutableStateOf(false) }
-    var notEmergency by remember { mutableStateOf(false) }
+private fun ConsentDialog(onCancel: () -> Unit, onConfirm: (ConsentBasis) -> Unit) {
+    var basis by remember { mutableStateOf(ConsentBasis.DEFAULT) }
+    var confirmed by remember { mutableStateOf(emptySet<String>()) }
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text("Confirm recording consent") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    informed to "All participants have been informed",
-                    consented to "All required participants consented",
-                    notEmergency to "This is not an emergency or third-party call",
-                ).forEachIndexed { index, (checked, label) ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ConsentBasis.entries.forEach { choice ->
+                        FilterChip(selected = basis == choice, onClick = { basis = choice; confirmed = emptySet() }, label = { Text(choice.label) })
+                    }
+                }
+                basis.confirmations.forEach { label ->
+                    val checked = label in confirmed
                     Row(Modifier.toggleable(checked, role = Role.Checkbox, onValueChange = {
-                        when (index) { 0 -> informed = it; 1 -> consented = it; else -> notEmergency = it }
+                        confirmed = if (it) confirmed + label else confirmed - label
                     }), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked, null)
                         Text(label, Modifier.padding(start = 8.dp))
                     }
                 }
-                Text("Consent laws vary. Unknown or interstate situations default to all-party consent. Do not use this control to bypass mandatory notices.")
+                Text("In Nevada, an in person conversation needs the consent of one person in it. A phone call needs the consent of everybody on it. Other places can have stricter rules.")
             }
         },
-        confirmButton = { Button(onClick = onConfirm, enabled = informed && consented && notEmergency) { Text("Continue to microphone permission") } },
+        confirmButton = { Button(onClick = { onConfirm(basis) }, enabled = confirmed.containsAll(basis.confirmations)) { Text("Continue to microphone permission") } },
         dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
     )
 }

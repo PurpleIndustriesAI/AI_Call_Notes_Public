@@ -18,6 +18,8 @@ const catalog = {
   "android/docs/index.html": ["Guide", "offline, setup"],
   "android/docs/releases/v2.2.1.md": ["Release", "2.2.1, acceptance"],
   "android/docs/releases/v2.2.1.html": ["Release", "2.2.1, offline"],
+  "android/docs/releases/v2.3.0.md": ["Release", "2.3.0, test release"],
+  "android/docs/releases/v2.3.0.html": ["Release", "2.3.0, offline"],
   "android/docs/doc_index.md": ["Index", "documentation, Markdown"],
   "android/docs/doc_index.html": ["Index", "documentation, HTML"],
   "android/docs/release.canvas": ["Index", "release, mind map"],
@@ -95,6 +97,7 @@ function document(from, to, title) {
 }
 document("android/README.md", "android/docs/index.html", "AI Call Notes for Android");
 document("android/docs/releases/v2.2.1.md", "android/docs/releases/v2.2.1.html", "AI Call Notes 2.2.1");
+document("android/docs/releases/v2.3.0.md", "android/docs/releases/v2.3.0.html", "AI Call Notes 2.3.0");
 document("android/docs/privacy_and_maintenance.md", "android/docs/privacy_and_maintenance.html", "Android privacy and maintenance wiki");
 
 const index = "android/docs/doc_index.md";
@@ -104,7 +107,7 @@ const rows = Object.entries(catalog).map(([path, [category, tags]]) =>
 const mind = {
   nodes: [
     {id:"guide", type:"file", file:"android/README.md", x:0, y:0, width:300, height:130},
-    {id:"release", type:"file", file:"android/docs/releases/v2.2.1.md", x:400, y:0, width:300, height:130},
+    {id:"release", type:"file", file:"android/docs/releases/v2.3.0.md", x:400, y:0, width:300, height:130},
     {id:"privacy", type:"file", file:"android/docs/privacy_and_maintenance.md", x:400, y:220, width:300, height:130},
     {id:"feedback", type:"text", text:"Use public Issues with fictional examples and no personal data.",
       x:0, y:220, width:300, height:130},
@@ -123,7 +126,7 @@ const diagram = '<svg viewBox="0 0 650 155" role="img" aria-label="Android guide
   '<g fill="currentColor" text-anchor="middle"><text x="97" y="82">Android guide</text><text x="527" y="45">Release notes</text>' +
   '<text x="527" y="127">Feedback templates</text></g></svg>';
 const now = new Date().toISOString().slice(0, 10);
-const md = "# Android release documentation index\n\nVersion 2.2.1.\n\nAudit " + now +
+const md = "# Android release documentation index\n\nVersions 2.2.1 and 2.3.0.\n\nAudit " + now +
   ". " + rows.length + " categorized files with tags and links.\n\n| File | Category | Tags |\n| --- | --- | --- |\n" +
   rows.join("\n") + "\n";
 writeFileSync(resolve(root, index), md);

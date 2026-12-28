@@ -2,11 +2,14 @@ package com.purpleindustries.aicallnotes.transcription
 
 import com.purpleindustries.aicallnotes.core.ArchiveEnvelope
 import com.purpleindustries.aicallnotes.core.CallPolicy
+import com.purpleindustries.aicallnotes.core.TranscriptProgress
 import com.purpleindustries.aicallnotes.core.TranscriptRevision
+import com.purpleindustries.aicallnotes.core.TranscriptSegment
 import com.purpleindustries.aicallnotes.media.MediaPcmDecoder
 import com.purpleindustries.aicallnotes.media.WavPcmReader
 import com.purpleindustries.aicallnotes.storage.ArchiveStore
 import java.time.Instant
+import kotlinx.coroutines.CancellationException
 
 class TranscriptionCoordinator(
     private val archive: ArchiveStore,
@@ -14,15 +17,23 @@ class TranscriptionCoordinator(
 ) {
     data class Outcome(val envelope: ArchiveEnvelope, val windows: Int, val state: String)
 
-    fun transcribe(id: String, language: String): Outcome {
+    /** One recording at a time. A stopped transcript goes on after its last finished part. */
+    @Synchronized
+    fun transcribe(id: String, language: String, stopped: () -> Boolean = { false }): Outcome {
         val original = requireNotNull(archive.get(id)) { "Recording is no longer available" }
         require(original.native.audioObject != null) { "This record has no audio" }
         require(models.status().ready) { models.status().message }
-        val segments = mutableListOf<com.purpleindustries.aicallnotes.core.TranscriptSegment>()
+        val saved = archive.loadProgress(id)?.takeIf { it.language == language }
+        val segments = saved?.segments.orEmpty().toMutableList()
+        val finished = saved?.windows ?: 0
         var windows = 0
         SherpaTranscriber(models).use { engine ->
             val consume: (FloatArray) -> Unit = { samples ->
-                segments += engine.transcribeWindow(id, windows, samples, language)
+                if (windows >= finished) {
+                    if (stopped()) throw CancellationException("The transcript goes on later")
+                    segments += engine.transcribeWindow(id, windows, samples, language)
+                    archive.saveProgress(id, TranscriptProgress(language, windows + 1, segments.toList()))
+                }
                 windows++
             }
             if (original.native.mediaType.equals("audio/wav", ignoreCase = true) ||
@@ -33,25 +44,28 @@ class TranscriptionCoordinator(
                 archive.withDecryptedAudio(id) { descriptor, _ -> MediaPcmDecoder.decode(descriptor, consume) }
             }
         }
-        if (segments.isEmpty()) return Outcome(original, windows, "no_speech_detected")
-        val combined = original.segments.joinToString(" ") { it.text } + " " + segments.joinToString(" ") { it.text }
-        val history = if (original.segments.isEmpty()) original.transcriptHistory else original.transcriptHistory + TranscriptRevision(
-            revision = original.native.transcriptRevision,
+        val updated = if (segments.isEmpty()) original else archive.update(id) { withTranscript(it, segments) }
+        archive.clearProgress(id)
+        return Outcome(updated, windows, if (segments.isEmpty()) "no_speech_detected" else "transcribed")
+    }
+
+    private fun withTranscript(current: ArchiveEnvelope, segments: List<TranscriptSegment>): ArchiveEnvelope {
+        val combined = current.segments.joinToString(" ") { it.text } + " " + segments.joinToString(" ") { it.text }
+        val history = if (current.segments.isEmpty()) current.transcriptHistory else current.transcriptHistory + TranscriptRevision(
+            revision = current.native.transcriptRevision,
             createdAt = Instant.now().toString(),
-            source = original.native.engine ?: "user",
-            segments = original.segments,
+            source = current.native.engine ?: "user",
+            segments = current.segments,
         )
-        val updated = original.copy(
-            native = original.native.copy(
+        return current.copy(
+            native = current.native.copy(
                 category = CallPolicy.categorize(combined),
                 engine = "sherpa-onnx-2.0.4-whisper",
-                transcriptRevision = original.native.transcriptRevision + 1,
+                transcriptRevision = current.native.transcriptRevision + 1,
             ),
             segments = segments.sortedBy { it.startMs },
             transcriptHistory = history,
         )
-        archive.save(updated)
-        return Outcome(requireNotNull(archive.get(id)), windows, "transcribed")
     }
 
     fun editTranscript(id: String, editedText: String): ArchiveEnvelope {
@@ -63,7 +77,9 @@ class TranscriptionCoordinator(
             source = original.native.engine ?: "user",
             segments = original.segments,
         )
-        val edited = original.segments.mapIndexed { index, segment ->
+        // A record without a transcript gets its first part here. Otherwise the typed text would be lost.
+        val parts = original.segments.ifEmpty { listOf(TranscriptSegment(id, 0, 0, original.native.durationMs ?: 0, "", engine = "user_edit")) }
+        val edited = parts.mapIndexed { index, segment ->
             if (index == 0) segment.copy(text = editedText, engine = "user_edit") else segment.copy(text = "")
         }.filter { it.text.isNotBlank() }
         val updated = original.copy(

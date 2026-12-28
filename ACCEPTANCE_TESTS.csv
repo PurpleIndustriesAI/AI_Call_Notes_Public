@@ -5,7 +5,7 @@ CAP03,User granted folder unavailable or revoked,Clear fallback to share; no per
 CAP04,iPhone native Notes export,Explicit import works or accurately reports unsupported export,Physical iPhone,NOT RUN,No physical iPhone on this host
 CAP05,Third party messenger or carrier call on iOS,No false CallKit capture capability,Physical iPhone,NOT RUN,No physical iPhone on this host
 CONS01,Consent missing/refused/unknown jurisdiction,Own capture blocked or stopped; import consent marked unknown,Unit and device,PASS,tests/test_core.py (test_import_consent_label; test_emergency_call_not_recorded)
-CONS02,Mandatory announcement present,Cannot disable or override through app,Physical device,PASS,tests/test_core.py (test_mandatory_notice_not_overridable) and tests/test_caller_privacy.py (test_mandatory_notices_stay_on); device check not run
+CONS02,Mandatory announcement present,Cannot disable or override through app,Physical device,PASS,tests/test_core.py (test_mandatory_notice_not_overridable) and tests/test_caller_privacy.py (test_indicator_is_on_until_the_owner_turns_it_off) for provider announcements; device check not run
 CONS03,Participant added to own call,Pause until required consent confirmed,VoIP integration,PASS,tests/test_core.py (test_participant_added_pause) unit logic; live VoIP integration not run
 CONS04,Emergency call,No recording or interception,Simulated test only,PASS,tests/test_core.py (test_emergency_call_not_recorded)
 QUAL01,Valid complete audio fixture,Integrity passes; completeness based only on available telemetry,Unit,PASS,tests/test_core.py (test_quality_states; test_parse_failure_not_success)

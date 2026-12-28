@@ -20,4 +20,11 @@ class PlainWordsTest {
         assertTrue(shown, shown.contains("Dec 19, 2026") && shown.contains("10:51"))
         assertEquals("no time", PlainWords.time("no time"))
     }
+
+    @Test fun aRecordingSaysWhoAgreed() {
+        assertEquals("you agreed, in person", PlainWords.consent("granted", "one_party_in_person"))
+        assertEquals("everybody on the call agreed", PlainWords.consent("granted", "all_parties_phone_call"))
+        assertEquals("confirmed", PlainWords.consent("granted", "manual_confirmation"))
+        assertEquals("not documented", PlainWords.consent("unknown", "one_party_in_person"))
+    }
 }

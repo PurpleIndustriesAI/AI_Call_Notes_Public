@@ -21,7 +21,7 @@
     {
       "id": "release",
       "type": "file",
-      "file": "android/docs/releases/v2.2.1.md",
+      "file": "android/docs/releases/v2.3.0.md",
       "x": 310,
       "y": 60,
       "width": 245,
@@ -33,6 +33,24 @@
       "file": "INSTALL.md",
       "x": 310,
       "y": 180,
+      "width": 245,
+      "height": 95
+    },
+    {
+      "id": "las_vegas",
+      "type": "file",
+      "file": "docs/Las_Vegas_Use.md",
+      "x": 310,
+      "y": 300,
+      "width": 245,
+      "height": 95
+    },
+    {
+      "id": "simple_setup",
+      "type": "file",
+      "file": "docs/Simple_Setup.md",
+      "x": 310,
+      "y": 420,
       "width": 245,
       "height": 95
     }
@@ -57,6 +75,20 @@
       "fromNode": "project",
       "fromSide": "right",
       "toNode": "desktop",
+      "toSide": "left"
+    },
+    {
+      "id": "map4",
+      "fromNode": "project",
+      "fromSide": "right",
+      "toNode": "las_vegas",
+      "toSide": "left"
+    },
+    {
+      "id": "map5",
+      "fromNode": "project",
+      "fromSide": "right",
+      "toNode": "simple_setup",
       "toSide": "left"
     }
   ]

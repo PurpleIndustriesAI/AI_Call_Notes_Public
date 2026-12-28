@@ -39,10 +39,16 @@ internal object PlainWords {
     )
     private val consents = mapOf("granted" to "confirmed", "not_documented" to "not documented", "unknown" to "not documented")
 
+    private val consentBases = mapOf(
+        "one_party_in_person" to "you agreed, in person",
+        "all_parties_phone_call" to "everybody on the call agreed",
+    )
+
     fun source(value: String) = sources[value] ?: readable(value)
     fun state(value: String) = states[value] ?: readable(value)
     fun warning(value: String) = warnings[value] ?: readable(value)
-    fun consent(value: String) = consents[value] ?: readable(value)
+    fun consent(value: String, basis: String? = null) =
+        consentBases[basis]?.takeIf { value == "granted" } ?: consents[value] ?: readable(value)
 
     /** The stored time is UTC. A value that is no time is shown as it is. */
     fun time(value: String, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String = runCatching {

@@ -65,6 +65,14 @@ data class NativeMetadata(
     val notificationEnabled: Boolean = true,
 )
 
+/** A transcript that is not finished yet. */
+@Serializable
+data class TranscriptProgress(
+    val language: String,
+    val windows: Int,
+    val segments: List<TranscriptSegment>,
+)
+
 @Serializable
 data class TranscriptRevision(
     val revision: Int,
@@ -95,6 +103,7 @@ data class RecordingSession(
     val createdAt: String,
     val chunks: List<RecordingChunk> = emptyList(),
     val state: String = "recording",
+    val consentBasis: String = "manual_confirmation",
 )
 
 enum class IntegrityState { VERIFYING, VERIFIED, PARTIAL, FAILED, UNKNOWN }

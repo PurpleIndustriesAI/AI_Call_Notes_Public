@@ -33,7 +33,7 @@ class ModelManager(context: Context) {
     fun status(): Status {
         val files = ModelFile.entries.map { file(it) }
         if (files.any { !it.isFile } || !manifestFile.isFile) {
-            return Status(false, "Not ready. It needs three files of a Whisper model: encoder, decoder and tokens")
+            return Status(false, "Speech to text is not set up yet")
         }
         val manifest = runCatching { json.decodeFromString<ModelManifest>(manifestFile.readText()) }.getOrNull()
             ?: return Status(false, "The model manifest is invalid; import the model files again")
@@ -41,7 +41,7 @@ class ModelManager(context: Context) {
         files.zip(expected).forEach { (file, hash) ->
             if (!file.sha256().equals(hash, ignoreCase = true)) return Status(false, "A model file failed its SHA-256 check")
         }
-        return Status(true, "Local Whisper model verified", manifest)
+        return Status(true, "Speech to text is ready", manifest)
     }
 
     @Synchronized
@@ -103,6 +103,24 @@ class ModelManager(context: Context) {
             temporary.delete()
             throw error
         }
+    }
+
+    /** Loads, checks and installs the standard model. */
+    @Synchronized
+    fun download(progress: (Long) -> Unit): Status {
+        val files = SpeechModelDownload.fetch(directory, progress = progress)
+        files.forEach { (role, source) -> replace(source, file(role)) }
+        val hashes = SpeechModelDownload.parts.associate { it.role to it.sha256 }
+        val manifest = ModelManifest(
+            encoderSha256 = hashes.getValue(ModelFile.ENCODER),
+            decoderSha256 = hashes.getValue(ModelFile.DECODER),
+            tokensSha256 = hashes.getValue(ModelFile.TOKENS),
+            source = SpeechModelDownload.SOURCE,
+        )
+        val temporary = File(directory, "manifest.importing")
+        temporary.writeText(json.encodeToString(ModelManifest.serializer(), manifest))
+        replace(temporary, manifestFile)
+        return status()
     }
 
     fun file(role: ModelFile): File = File(directory, role.fileName)
